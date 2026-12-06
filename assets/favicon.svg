@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="dilanGrad" x1="8" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5AA0FF"/>
+      <stop offset="55%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <path d="M22 8H33C46.807 8 56 17.193 56 32C56 46.807 46.807 56 33 56H22C13.716 56 8 50.284 8 42V22C8 13.716 13.716 8 22 8Z" fill="url(#dilanGrad)"/>
+  <path d="M22 14.5H31.5" stroke="#93DEFF" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
+  <rect x="22" y="25" width="5.5" height="10.5" rx="2.75" fill="#061224"/>
+  <rect x="33.5" y="25" width="5.5" height="10.5" rx="2.75" fill="#061224"/>
+  <path d="M26.5 41.5H34.5" stroke="#061224" stroke-width="2.8" stroke-linecap="round"/>
+</svg>
