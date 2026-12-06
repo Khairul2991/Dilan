@@ -22,7 +22,7 @@ Then open `http://localhost:4173/`.
 
 ## Deployment (GitHub Pages / Cloudflare Pages)
 
-- **GitHub Pages:** Push this folder as a public repo (e.g. `Khairul2991/dilan-web`), enable **Settings -> Pages -> Deploy from branch (`main`, root `/`)**.
+- **GitHub Pages:** Push this folder as a public repo (or publish under GitHub Pages for `Khairul2991/Dilan`), enable **Settings -> Pages -> Deploy from branch (`main`, root `/`)**.
 - **Cloudflare Pages:** Connect the repo with build command empty and output directory `/`.
 
 ## Updating for a New Release

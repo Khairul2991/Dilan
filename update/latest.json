@@ -4,11 +4,11 @@
   "version": "1.1.0",
   "platform": "windows-x64",
   "publishedAt": "2026-12-06T00:00:00Z",
-  "downloadUrl": "https://github.com/Khairul2991/dilan-web/releases/latest",
-  "releasePageUrl": "https://github.com/Khairul2991/dilan-web/releases",
+  "downloadUrl": "https://github.com/Khairul2991/Dilan/releases/latest",
+  "releasePageUrl": "https://github.com/Khairul2991/Dilan/releases",
   "sha256": {
-    "dilan.exe": "5746F6741D984FDE0E62915EA4D29FEFDF29AA55FFEDC99F655150E7F6927CE0",
-    "app.so": "5DF031B2F4F420143759D5A647C24ECA4BFA2536A0E0E88B334C18778635B435"
+    "dilan.exe": "4AEC989CD6EE600A7E5537A74E09052652DC554A761FBC553A2B0A6D8ED7F968",
+    "app.so": "852258343F2D1723C05F4F5A8F41728DF7F7C4AF55673937B3A677649C4C2B71"
   },
   "releaseNotes": {
     "id": "Rilis v1.1.0: Dynamic Island untuk Windows 10/11 dengan 15 fitur harian, Agents AI, Chat AI multi-provider, lirik musik tersinkron, jadwal salat Kemenag RI, dan jendela workspace terpisah.",

@@ -9,9 +9,9 @@
   var currentLang = DEFAULT_LANG;
   var releaseData = {
     version: '1.1.0',
-    downloadUrl: 'https://github.com/Khairul2991/dilan-web/releases/latest',
-    releasePageUrl: 'https://github.com/Khairul2991/dilan-web/releases',
-    sha256: '5746F6741D984FDE0E62915EA4D29FEFDF29AA55FFEDC99F655150E7F6927CE0'
+    downloadUrl: 'https://github.com/Khairul2991/Dilan/releases/latest',
+    releasePageUrl: 'https://github.com/Khairul2991/Dilan/releases',
+    sha256: '4AEC989CD6EE600A7E5537A74E09052652DC554A761FBC553A2B0A6D8ED7F968'
   };
 
   function dict(lang) {
