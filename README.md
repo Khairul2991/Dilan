@@ -1,32 +1,28 @@
-# Dilan Web (`dilan_web`)
+# Situs Resmi Dilan
 
-Static bilingual (Indonesia & English) landing page and release update manifest for **Dilan v1.1.0** (Dynamic Island for Windows 10 & 11).
+Halaman resmi untuk **Dilan**, aplikasi Dynamic Island untuk Windows 10 dan Windows 11.
 
-## Structure
+Dilan menghadirkan kontrol musik dan lirik otomatis, timer fokus Pomodoro, jadwal salat Kemenag RI, cuaca lokal, catatan, rak berkas, tangkap & rekam layar, serta asisten AI langsung di tepi atas layar Windows Anda. Seluruh fitur **100% gratis**, tanpa akun dan tanpa iklan.
 
-- `index.html` - Single-page landing page with interactive 6-chapter Dynamic Island preview, bento feature grid, all-free overview, privacy summary, and download section.
-- `assets/site.css` - OLED dark design tokens (`#050608` canvas, `#101116` cards, `#3B82F6` Dilan cobalt accent, `#93DEFF` sky highlight).
-- `assets/site.js` - Interactive stage switcher, bilingual `ID | EN` toggle, `update/latest.json` loader, SHA-256 copy helper, scroll reveal, and reduced-motion-safe mascot eye tracking.
-- `assets/i18n.js` - Complete Indonesian & English text dictionary.
-- `assets/wallpaper.jpg` - Custom bright desktop stage wallpaper.
-- `assets/screenshots/` - Factual 2x HiDPI UI captures rendered directly from `dilan_desktop` v1.1.0.
-- `update/latest.json` - Release metadata & SHA-256 checksums used both by this page and Dilan's in-app update checker.
+## Tautan Cepat
 
-## Local Preview
+- **Unduh versi terbaru (`v1.1.0`):** [GitHub Releases](https://github.com/Khairul2991/Dilan/releases/latest)
+- **Semua rilis & catatan pembaruan:** [Daftar Rilis Dilan](https://github.com/Khairul2991/Dilan/releases)
+- **Informasi versi & checksum resmi:** [update/latest.json](update/latest.json)
+
+## Isi Halaman Ini
+
+- **Pratinjau Interaktif:** lihat langsung tampilan asli Dynamic Island Dilan dalam berbagai mode (Tenang, Lirik, Musik, Agents AI, Jadwal Salat, dan Fokus).
+- **Ringkasan Fitur & Privasi:** penjelasan lengkap fitur harian Dilan dan bagaimana data Anda tetap tersimpan lokal di komputer.
+- **Panduan Pemasangan & Verifikasi:** langkah memasang Dilan di Windows 10/11 (64-bit), panduan saat muncul peringatan Windows SmartScreen, serta checksum SHA-256 resmi untuk memastikan keaslian berkas.
+- **Dwibahasa:** tersedia dalam Bahasa Indonesia dan English melalui tombol **ID / EN** di bagian atas halaman.
+
+## Cara Memverifikasi Berkas Unduhan
+
+Setelah mengunduh dan mengekstrak paket rilis Dilan, Anda dapat memastikan keaslian `dilan.exe` dengan membuka PowerShell di folder Dilan lalu menjalankan:
 
 ```powershell
-npx -y serve . -l 4173
+Get-FileHash .\dilan.exe -Algorithm SHA256
 ```
 
-Then open `http://localhost:4173/`.
-
-## Deployment (GitHub Pages / Cloudflare Pages)
-
-- **GitHub Pages:** Push this folder as a public repo (or publish under GitHub Pages for `Khairul2991/Dilan`), enable **Settings -> Pages -> Deploy from branch (`main`, root `/`)**.
-- **Cloudflare Pages:** Connect the repo with build command empty and output directory `/`.
-
-## Updating for a New Release
-
-1. Upload the new Windows build to GitHub Releases.
-2. Update `version`, `publishedAt`, `downloadUrl`, `sha256`, and `releaseNotes` in `update/latest.json`.
-3. Update the fallback `v1.1.0` strings in `index.html` and `assets/i18n.js` if needed.
+Pastikan hasil hash yang muncul cocok dengan nilai SHA-256 resmi pada halaman [GitHub Releases](https://github.com/Khairul2991/Dilan/releases/latest) atau [update/latest.json](update/latest.json).
