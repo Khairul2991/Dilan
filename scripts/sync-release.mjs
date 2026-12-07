@@ -1,0 +1,225 @@
+#!/usr/bin/env node
+/**
+ * Syncs dilan_web/update/latest.json with the latest published GitHub Release
+ * from https://github.com/Khairul2991/Dilan.
+ *
+ * Usage:
+ *   node scripts/sync-release.mjs           # fetch & write update/latest.json if changed
+ *   node scripts/sync-release.mjs --dry-run # fetch & print resulting JSON without writing
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const REPO_OWNER = 'Khairul2991';
+const REPO_NAME = 'Dilan';
+const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
+const RELEASES_LIST_URL = `${REPO_URL}/releases`;
+const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
+const HEX64_RE = /^[A-Fa-f0-9]{64}$/;
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const manifestPath = path.resolve(__dirname, '../update/latest.json');
+const dryRun = process.argv.includes('--dry-run');
+
+export function normalizeVersion(raw) {
+  const m = String(raw || '')
+    .trim()
+    .match(/^[vV]?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+[0-9A-Za-z.-]+)?$/);
+  return m ? m[1] : '';
+}
+
+export function isOfficialDilanUrl(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    if (u.protocol !== 'https:' || u.hostname.toLowerCase() !== 'github.com') {
+      return false;
+    }
+    if (u.username || u.password || u.hash || (u.port && u.port !== '443')) {
+      return false;
+    }
+    const rawSegs = u.pathname.split('/').filter(Boolean);
+    for (const seg of rawSegs) {
+      const decoded = decodeURIComponent(seg);
+      if (decoded === '.' || decoded === '..' || /[\\/]/.test(decoded)) {
+        return false;
+      }
+    }
+    return (
+      rawSegs.length >= 2 &&
+      rawSegs[0].toLowerCase() === REPO_OWNER.toLowerCase() &&
+      rawSegs[1].toLowerCase() === REPO_NAME.toLowerCase()
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function extractHashFromBody(body, labelPattern) {
+  if (typeof body !== 'string' || !body) return '';
+  const re = new RegExp(`${labelPattern}[^A-Fa-f0-9\\n]{0,24}([A-Fa-f0-9]{64})`, 'i');
+  const m = body.match(re);
+  return m ? m[1].toUpperCase() : '';
+}
+
+export function parseSha256File(text) {
+  if (typeof text !== 'string') return '';
+  const m = text.trim().match(/^([A-Fa-f0-9]{64})\b/);
+  return m ? m[1].toUpperCase() : '';
+}
+
+export function pickPrimaryZipAsset(assets) {
+  if (!Array.isArray(assets)) return null;
+  const zips = assets.filter(
+    (a) =>
+      a &&
+      typeof a.name === 'string' &&
+      a.name.toLowerCase().endsWith('.zip') &&
+      isOfficialDilanUrl(a.browser_download_url)
+  );
+  if (!zips.length) return null;
+  return (
+    zips.find((a) => /^dilan-windows-x64-/i.test(a.name)) ||
+    zips.find((a) => /windows|win64|x64/i.test(a.name)) ||
+    zips[0]
+  );
+}
+
+function buildHeaders() {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'DilanWebReleaseSync/1.0',
+  };
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+  return headers;
+}
+
+async function fetchJson(url) {
+  const res = await fetch(url, { headers: buildHeaders() });
+  if (res.status === 404) return { status: 404, data: null };
+  if (!res.ok) {
+    throw new Error(`GitHub API ${res.status} ${res.statusText}`);
+  }
+  return { status: res.status, data: await res.json() };
+}
+
+async function fetchSha256Asset(assets, zipName) {
+  if (!Array.isArray(assets) || !zipName) return '';
+  const target = assets.find(
+    (a) =>
+      a &&
+      typeof a.name === 'string' &&
+      a.name.toLowerCase() === `${zipName.toLowerCase()}.sha256` &&
+      typeof a.size === 'number' &&
+      a.size > 0 &&
+      a.size <= 4096 &&
+      isOfficialDilanUrl(a.browser_download_url)
+  );
+  if (!target) return '';
+  try {
+    const res = await fetch(target.browser_download_url, {
+      headers: { 'User-Agent': 'DilanWebReleaseSync/1.0' },
+    });
+    if (!res.ok) return '';
+    return parseSha256File(await res.text());
+  } catch {
+    return '';
+  }
+}
+
+async function main() {
+  let existing = {};
+  if (fs.existsSync(manifestPath)) {
+    existing = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  }
+
+  const { status, data: release } = await fetchJson(API_URL);
+  if (status === 404 || !release) {
+    console.log('No published GitHub Release found; keeping existing update/latest.json.');
+    return;
+  }
+
+  const version = normalizeVersion(release.tag_name);
+  if (!version) {
+    throw new Error(`Invalid release tag_name: ${release.tag_name}`);
+  }
+
+  const sameVersion = existing.version === version;
+  const zipAsset = pickPrimaryZipAsset(release.assets);
+  const releasePageUrl = isOfficialDilanUrl(release.html_url)
+    ? release.html_url
+    : `${REPO_URL}/releases/tag/${encodeURIComponent(release.tag_name)}`;
+  const downloadUrl = zipAsset ? zipAsset.browser_download_url : releasePageUrl;
+
+  let zipHash = await fetchSha256Asset(release.assets, zipAsset?.name);
+  if (!zipHash && zipAsset) {
+    const escaped = zipAsset.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    zipHash = extractHashFromBody(release.body, escaped);
+  }
+  if (!zipHash && sameVersion && HEX64_RE.test(existing.sha256?.zip || '')) {
+    zipHash = existing.sha256.zip.toUpperCase();
+  }
+
+  let exeHash = extractHashFromBody(release.body, 'dilan\\.exe');
+  if (!exeHash && sameVersion && HEX64_RE.test(existing.sha256?.['dilan.exe'] || '')) {
+    exeHash = existing.sha256['dilan.exe'].toUpperCase();
+  }
+
+  const sha256 = {};
+  if (zipHash) sha256.zip = zipHash;
+  if (exeHash) sha256['dilan.exe'] = exeHash;
+  if (sameVersion && HEX64_RE.test(existing.sha256?.['app.so'] || '')) {
+    sha256['app.so'] = existing.sha256['app.so'].toUpperCase();
+  }
+
+  const next = {
+    schema: 1,
+    app: 'Dilan',
+    version,
+    platform: 'windows-x64',
+    publishedAt:
+      typeof release.published_at === 'string' && release.published_at
+        ? release.published_at
+        : existing.publishedAt || new Date().toISOString(),
+    downloadUrl,
+    assetName: zipAsset ? zipAsset.name : '',
+    assetSizeBytes: zipAsset && typeof zipAsset.size === 'number' ? zipAsset.size : 0,
+    releasePageUrl,
+    releasesListUrl: RELEASES_LIST_URL,
+    sha256,
+    releaseNotes: sameVersion && existing.releaseNotes
+      ? existing.releaseNotes
+      : {
+          id: `Rilis v${version} untuk Windows 10/11 (x64). Lihat catatan lengkap pada halaman GitHub Releases.`,
+          en: `Release v${version} for Windows 10/11 (x64). See full release notes on GitHub Releases.`,
+        },
+  };
+
+  const formatted = `${JSON.stringify(next, null, 2)}\n`;
+  if (dryRun) {
+    process.stdout.write(formatted);
+    return;
+  }
+
+  const currentRaw = fs.existsSync(manifestPath)
+    ? fs.readFileSync(manifestPath, 'utf8').replace(/\r\n/g, '\n')
+    : '';
+
+  if (currentRaw === formatted) {
+    console.log(`update/latest.json is already up to date (v${version}).`);
+    return;
+  }
+
+  fs.writeFileSync(manifestPath, formatted, 'utf8');
+  console.log(`Updated update/latest.json -> v${version} (${next.assetName || 'release page'}).`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

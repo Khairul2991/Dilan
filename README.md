@@ -6,11 +6,14 @@ Dilan menghadirkan kontrol musik dan lirik otomatis, timer fokus Pomodoro, jadwa
 
 ## Tautan Cepat
 
+- **Situs Resmi:** [khairul2991.github.io/Dilan](https://khairul2991.github.io/Dilan/)
 - **Unduh versi terbaru (`v1.1.0`):** [GitHub Releases](https://github.com/Khairul2991/Dilan/releases/latest)
 - **Semua rilis & catatan pembaruan:** [Daftar Rilis Dilan](https://github.com/Khairul2991/Dilan/releases)
 - **Informasi versi & checksum resmi:** [update/latest.json](update/latest.json)
 
 ## Isi Halaman Ini
+
+- **Unduhan Langsung & Selalu Terbaru:** tombol unduh utama langsung mengunduh arsip `.zip` versi terbaru Dilan tanpa harus membuka halaman rilis secara manual, dan informasi versi diperbarui otomatis setiap hari mengikuti GitHub Releases.
 
 - **Pratinjau Interaktif:** lihat langsung tampilan asli Dynamic Island Dilan dalam berbagai mode (Tenang, Lirik, Musik, Agents AI, Jadwal Salat, dan Fokus).
 - **Ringkasan Fitur & Privasi:** penjelasan lengkap fitur harian Dilan dan bagaimana data Anda tetap tersimpan lokal di komputer.

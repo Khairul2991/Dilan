@@ -4,14 +4,23 @@
 
   var DEFAULT_LANG = 'id';
   var STORAGE_KEY = 'dilan_web_lang';
+  var RELEASE_CACHE_KEY = 'dilan_web_release_cache_v1';
+  var RELEASE_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+  var GITHUB_API_LATEST = 'https://api.github.com/repos/Khairul2991/Dilan/releases/latest';
+  var RELEASES_LIST_URL = 'https://github.com/Khairul2991/Dilan/releases';
   var STAGE_STATES = ['rest', 'lyrics', 'music', 'agents', 'prayer', 'focus'];
   var activeStage = 'lyrics';
   var currentLang = DEFAULT_LANG;
+
   var releaseData = {
     version: '1.1.0',
-    downloadUrl: 'https://github.com/Khairul2991/Dilan/releases/latest',
-    releasePageUrl: 'https://github.com/Khairul2991/Dilan/releases',
-    sha256: '4AEC989CD6EE600A7E5537A74E09052652DC554A761FBC553A2B0A6D8ED7F968'
+    downloadUrl: 'https://github.com/Khairul2991/Dilan/releases/download/v1.1.0/Dilan-Windows-x64-1.1.0.zip',
+    assetName: 'Dilan-Windows-x64-1.1.0.zip',
+    assetSizeBytes: 15634065,
+    releasePageUrl: 'https://github.com/Khairul2991/Dilan/releases/tag/v1.1.0',
+    releasesListUrl: RELEASES_LIST_URL,
+    sha256Exe: '4AEC989CD6EE600A7E5537A74E09052652DC554A761FBC553A2B0A6D8ED7F968',
+    sha256Zip: 'F4E6C481957CECC1E53235AA51339A5B2D958E61371B5ECA82B4066CD622EB73'
   };
 
   function dict(lang) {
@@ -20,14 +29,112 @@
 
   function t(key) {
     var table = dict(currentLang);
-    return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : key;
+    var value = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : key;
+    if (value.indexOf('{version}') !== -1) {
+      value = value.replace(/\{version\}/g, releaseData.version || '1.1.0');
+    }
+    return value;
+  }
+
+  /* ------------------------------------------------------------------------
+     Helpers: SemVer, Official GitHub URL Validation, File Size Formatting
+     ------------------------------------------------------------------------ */
+  function normalizeVersion(raw) {
+    var m = String(raw || '').trim().match(/^[vV]?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+[0-9A-Za-z.-]+)?$/);
+    return m ? m[1] : '';
+  }
+
+  function compareSemVer(a, b) {
+    var pa = normalizeVersion(a).match(/^(\d+)\.(\d+)\.(\d+)(?:-(.+))?$/);
+    var pb = normalizeVersion(b).match(/^(\d+)\.(\d+)\.(\d+)(?:-(.+))?$/);
+    if (!pa || !pb) return 0;
+    for (var i = 1; i <= 3; i++) {
+      var diff = parseInt(pa[i], 10) - parseInt(pb[i], 10);
+      if (diff !== 0) return diff;
+    }
+    if (!pa[4] && !pb[4]) return 0;
+    if (!pa[4]) return 1;
+    if (!pb[4]) return -1;
+    var segA = pa[4].split('.');
+    var segB = pb[4].split('.');
+    var len = Math.max(segA.length, segB.length);
+    for (var j = 0; j < len; j++) {
+      if (j >= segA.length) return -1;
+      if (j >= segB.length) return 1;
+      if (segA[j] === segB[j]) continue;
+      var numA = /^\d+$/.test(segA[j]) ? parseInt(segA[j], 10) : NaN;
+      var numB = /^\d+$/.test(segB[j]) ? parseInt(segB[j], 10) : NaN;
+      if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+      if (!isNaN(numA)) return -1;
+      if (!isNaN(numB)) return 1;
+      return segA[j] < segB[j] ? -1 : 1;
+    }
+    return 0;
+  }
+
+  function isOfficialDilanUrl(rawUrl) {
+    try {
+      var u = new URL(String(rawUrl || '').trim());
+      if (u.protocol !== 'https:' || u.hostname.toLowerCase() !== 'github.com') return false;
+      if (u.username || u.password || u.hash || (u.port && u.port !== '443')) return false;
+      var segs = u.pathname.split('/').filter(Boolean);
+      for (var i = 0; i < segs.length; i++) {
+        var decoded = decodeURIComponent(segs[i]);
+        if (decoded === '.' || decoded === '..' || /[\\/]/.test(decoded)) return false;
+      }
+      return segs.length >= 2 && segs[0].toLowerCase() === 'khairul2991' && segs[1].toLowerCase() === 'dilan';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isDirectDownloadUrl(url) {
+    return isOfficialDilanUrl(url) && /\/releases\/download\/.+\.zip$/i.test(url);
+  }
+
+  function formatMegabytes(bytes) {
+    if (!bytes || typeof bytes !== 'number' || bytes <= 0) return '';
+    var mb = (bytes / (1024 * 1024)).toFixed(1);
+    return (currentLang === 'id' ? mb.replace('.', ',') : mb) + ' MB';
+  }
+
+  function extractHashFromBody(body, labelRegex) {
+    if (typeof body !== 'string' || !body) return '';
+    var re = new RegExp(labelRegex + '[^A-Fa-f0-9\\n]{0,24}([A-Fa-f0-9]{64})', 'i');
+    var m = body.match(re);
+    return m ? m[1].toUpperCase() : '';
+  }
+
+  function pickZipAsset(assets) {
+    if (!Array.isArray(assets)) return null;
+    var zips = [];
+    for (var i = 0; i < assets.length; i++) {
+      var a = assets[i];
+      if (a && typeof a.name === 'string' && /\.zip$/i.test(a.name) && isOfficialDilanUrl(a.browser_download_url)) {
+        zips.push(a);
+      }
+    }
+    if (!zips.length) return null;
+    for (var j = 0; j < zips.length; j++) {
+      if (/^dilan-windows-x64-/i.test(zips[j].name)) return zips[j];
+    }
+    return zips[0];
+  }
+
+  function activeSha256() {
+    if (releaseData.sha256Exe) {
+      return { labelKey: 'download.metaHashLabel', value: releaseData.sha256Exe };
+    }
+    if (releaseData.sha256Zip) {
+      return { labelKey: 'download.metaHashZipLabel', value: releaseData.sha256Zip };
+    }
+    return { labelKey: 'download.metaHashLabel', value: '' };
   }
 
   /* ------------------------------------------------------------------------
      1. Bilingual ID | EN Switcher
      ------------------------------------------------------------------------ */
-  function applyLanguage(lang, persist) {
-    currentLang = lang === 'en' ? 'en' : 'id';
+  function renderI18nNodes() {
     document.documentElement.lang = currentLang;
     document.title = t('meta.title');
     var metaDesc = document.querySelector('meta[name="description"]');
@@ -43,6 +150,10 @@
     for (var j = 0; j < ariaNodes.length; j++) {
       ariaNodes[j].setAttribute('aria-label', t(ariaNodes[j].getAttribute('data-i18n-aria')));
     }
+  }
+
+  function applyLanguage(lang, persist) {
+    currentLang = lang === 'en' ? 'en' : 'id';
 
     var toggle = document.querySelector('.lang-toggle');
     if (toggle) {
@@ -211,29 +322,167 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Release Manifest Loader (update/latest.json) + SHA-256 Copy
+     5. Release Manifest Loader + Daily Auto-Detect (24h Browser Cache)
      ------------------------------------------------------------------------ */
   function applyReleaseStrings() {
     var ver = releaseData.version || '1.1.0';
+    renderI18nNodes();
+
     var versionEl = document.getElementById('meta-version');
     if (versionEl) versionEl.textContent = 'v' + ver;
 
+    var hashInfo = activeSha256();
+    var hashLabelEl = document.getElementById('meta-hash-label');
+    if (hashLabelEl) hashLabelEl.textContent = t(hashInfo.labelKey);
     var hashEl = document.getElementById('meta-hash');
-    if (hashEl) hashEl.textContent = releaseData.sha256;
+    if (hashEl) {
+      hashEl.textContent = hashInfo.value || t('download.hashUnavailable');
+    }
+    var copyBtn = document.getElementById('copy-hash-btn');
+    if (copyBtn) copyBtn.hidden = !hashInfo.value;
 
     var dlPrimary = document.getElementById('download-primary-btn');
     if (dlPrimary) {
-      dlPrimary.href = releaseData.downloadUrl;
-      var label = dlPrimary.querySelector('span');
-      if (label) {
-        label.textContent = currentLang === 'en'
-          ? 'Download Dilan v' + ver
-          : 'Unduh Dilan v' + ver;
+      var direct = isDirectDownloadUrl(releaseData.downloadUrl);
+      dlPrimary.href = isOfficialDilanUrl(releaseData.downloadUrl)
+        ? releaseData.downloadUrl
+        : RELEASES_LIST_URL;
+      if (direct) {
+        dlPrimary.setAttribute('download', releaseData.assetName || ('Dilan-Windows-x64-' + ver + '.zip'));
+        dlPrimary.removeAttribute('target');
+        dlPrimary.removeAttribute('rel');
+      } else {
+        dlPrimary.removeAttribute('download');
+        dlPrimary.setAttribute('target', '_blank');
+        dlPrimary.setAttribute('rel', 'noopener noreferrer');
       }
+      var label = dlPrimary.querySelector('span');
+      if (label) label.textContent = t('download.ctaPrimary');
+    }
+
+    var fileMetaEl = document.getElementById('download-file-meta');
+    if (fileMetaEl) {
+      var parts = [];
+      if (releaseData.assetName) parts.push(releaseData.assetName);
+      var sizeStr = formatMegabytes(releaseData.assetSizeBytes);
+      if (sizeStr) parts.push(sizeStr);
+      if (isDirectDownloadUrl(releaseData.downloadUrl)) parts.push(t('download.directHint'));
+      fileMetaEl.textContent = parts.join(' · ');
+      fileMetaEl.hidden = parts.length === 0;
     }
 
     var dlReleases = document.getElementById('download-releases-btn');
-    if (dlReleases) dlReleases.href = releaseData.releasePageUrl;
+    if (dlReleases) {
+      dlReleases.href = isOfficialDilanUrl(releaseData.releasesListUrl)
+        ? releaseData.releasesListUrl
+        : RELEASES_LIST_URL;
+    }
+  }
+
+  function mergeReleaseCandidate(candidate, allowEqualUpgrade) {
+    if (!candidate || typeof candidate !== 'object') return false;
+    var nextVer = normalizeVersion(candidate.version);
+    if (!nextVer) return false;
+    var cmp = compareSemVer(nextVer, releaseData.version);
+    if (cmp < 0) return false;
+    if (cmp === 0 && !allowEqualUpgrade) return false;
+
+    var versionChanged = cmp > 0;
+    releaseData.version = nextVer;
+
+    if (isOfficialDilanUrl(candidate.downloadUrl)) {
+      releaseData.downloadUrl = candidate.downloadUrl;
+    }
+    if (isOfficialDilanUrl(candidate.releasePageUrl)) {
+      releaseData.releasePageUrl = candidate.releasePageUrl;
+    }
+    if (isOfficialDilanUrl(candidate.releasesListUrl)) {
+      releaseData.releasesListUrl = candidate.releasesListUrl;
+    }
+    if (versionChanged) {
+      releaseData.assetName =
+        typeof candidate.assetName === 'string' ? candidate.assetName.trim() : '';
+      releaseData.assetSizeBytes =
+        typeof candidate.assetSizeBytes === 'number' && candidate.assetSizeBytes > 0
+          ? candidate.assetSizeBytes
+          : 0;
+      releaseData.sha256Exe = candidate.sha256Exe || '';
+      releaseData.sha256Zip = candidate.sha256Zip || '';
+    } else {
+      if (typeof candidate.assetName === 'string' && candidate.assetName.trim()) {
+        releaseData.assetName = candidate.assetName.trim();
+      }
+      if (typeof candidate.assetSizeBytes === 'number' && candidate.assetSizeBytes > 0) {
+        releaseData.assetSizeBytes = candidate.assetSizeBytes;
+      }
+      if (candidate.sha256Exe) releaseData.sha256Exe = candidate.sha256Exe;
+      if (candidate.sha256Zip) releaseData.sha256Zip = candidate.sha256Zip;
+    }
+    return true;
+  }
+
+  function readReleaseCache() {
+    try {
+      var raw = window.localStorage.getItem(RELEASE_CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.checkedAt !== 'number' || !parsed.data) return null;
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeReleaseCache(data) {
+    try {
+      window.localStorage.setItem(
+        RELEASE_CACHE_KEY,
+        JSON.stringify({ checkedAt: Date.now(), data: data })
+      );
+    } catch (_) {}
+  }
+
+  function syncLiveGithubRelease() {
+    var cached = readReleaseCache();
+    var fresh = cached && (Date.now() - cached.checkedAt) < RELEASE_CACHE_TTL_MS;
+    if (fresh) {
+      if (mergeReleaseCandidate(cached.data, false)) applyReleaseStrings();
+      return;
+    }
+
+    fetch(GITHUB_API_LATEST, {
+      headers: { Accept: 'application/vnd.github+json' }
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (rel) {
+        if (!rel || typeof rel !== 'object') return;
+        var ver = normalizeVersion(rel.tag_name);
+        if (!ver) return;
+        var zip = pickZipAsset(rel.assets);
+        var pageUrl = isOfficialDilanUrl(rel.html_url) ? rel.html_url : RELEASES_LIST_URL;
+        var candidate = {
+          version: ver,
+          downloadUrl: zip ? zip.browser_download_url : pageUrl,
+          assetName: zip ? zip.name : '',
+          assetSizeBytes: zip && typeof zip.size === 'number' ? zip.size : 0,
+          releasePageUrl: pageUrl,
+          releasesListUrl: RELEASES_LIST_URL,
+          sha256Exe: extractHashFromBody(rel.body, 'dilan\\.exe'),
+          sha256Zip: zip
+            ? extractHashFromBody(rel.body, zip.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+            : ''
+        };
+        writeReleaseCache(candidate);
+        if (mergeReleaseCandidate(candidate, !isDirectDownloadUrl(releaseData.downloadUrl))) {
+          applyReleaseStrings();
+        }
+      })
+      .catch(function () {
+        /* Stay silently on update/latest.json data when offline or rate-limited */
+      });
   }
 
   function initReleaseManifest() {
@@ -247,22 +496,26 @@
       })
       .then(function (data) {
         if (!data || typeof data !== 'object') return;
-        if (typeof data.version === 'string' && data.version.trim()) {
-          releaseData.version = data.version.trim();
-        }
-        if (typeof data.downloadUrl === 'string' && data.downloadUrl.indexOf('https://') === 0) {
-          releaseData.downloadUrl = data.downloadUrl;
-        }
-        if (typeof data.releasePageUrl === 'string' && data.releasePageUrl.indexOf('https://') === 0) {
-          releaseData.releasePageUrl = data.releasePageUrl;
-        }
-        if (data.sha256 && typeof data.sha256['dilan.exe'] === 'string') {
-          releaseData.sha256 = data.sha256['dilan.exe'];
-        }
+        mergeReleaseCandidate(
+          {
+            version: data.version,
+            downloadUrl: data.downloadUrl,
+            assetName: data.assetName,
+            assetSizeBytes: data.assetSizeBytes,
+            releasePageUrl: data.releasePageUrl,
+            releasesListUrl: data.releasesListUrl || RELEASES_LIST_URL,
+            sha256Exe: data.sha256 && typeof data.sha256['dilan.exe'] === 'string' ? data.sha256['dilan.exe'] : '',
+            sha256Zip: data.sha256 && typeof data.sha256.zip === 'string' ? data.sha256.zip : ''
+          },
+          true
+        );
         applyReleaseStrings();
       })
       .catch(function () {
         /* Keep safe inline v1.1.0 fallback */
+      })
+      .finally(function () {
+        syncLiveGithubRelease();
       });
   }
 
@@ -272,7 +525,8 @@
     var timer = null;
 
     btn.addEventListener('click', function () {
-      var text = releaseData.sha256;
+      var text = activeSha256().value;
+      if (!text) return;
       var done = function () {
         btn.textContent = t('download.copied');
         clearTimeout(timer);
