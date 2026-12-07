@@ -95,3 +95,196 @@ test('index.html download CTA uses direct ZIP download without target=_blank', (
   assert.match(primaryMatch[0], /download="Dilan-Windows-x64-1\.1\.0\.zip"/);
   assert.doesNotMatch(primaryMatch[0], /target="_blank"/);
 });
+
+test('every data-i18n, data-i18n-aria, and data-i18n-placeholder key in index.html exists in ID and EN', () => {
+  const ctx = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(rootDir, 'assets/i18n.js'), 'utf8'), ctx);
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const attrRe = /data-i18n(?:-(?:aria|placeholder))?="([^"]+)"/g;
+  let m;
+  let count = 0;
+  while ((m = attrRe.exec(html)) !== null) {
+    count += 1;
+    const key = m[1];
+    assert.ok(Object.prototype.hasOwnProperty.call(ctx.window.DILAN_I18N.id, key), `Missing ID key: ${key}`);
+    assert.ok(Object.prototype.hasOwnProperty.call(ctx.window.DILAN_I18N.en, key), `Missing EN key: ${key}`);
+  }
+  assert.ok(count > 50, 'Expected i18n attributes in index.html');
+});
+
+test('index.html Contact Me section has semantic mailto form, accessible copy controls, and nav links', () => {
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  assert.match(html, /<section class="section section--contact" id="contact">/);
+  assert.match(html, /<form[^>]*id="contact-form"[^>]*action="mailto:auni4040@gmail\.com"[^>]*method="GET"/s);
+  assert.match(html, /<input[^>]*id="contact-subject"[^>]*name="subject"[^>]*required/s);
+  assert.match(html, /<textarea[^>]*id="contact-body"[^>]*name="body"[^>]*required/s);
+  assert.match(html, /<a[^>]*id="contact-email"[^>]*href="mailto:auni4040@gmail\.com">auni4040@gmail\.com<\/a>/);
+  assert.match(html, /<button[^>]*id="copy-email-btn"[^>]*command="--copy"[^>]*commandfor="contact-email"/s);
+  assert.match(html, /id="contact-copy-status"[^>]*role="status"/);
+  assert.match(html, /id="contact-form-status"[^>]*role="status"/);
+  const contactNavLinks = html.match(/href="#contact"/g) || [];
+  assert.equal(contactNavLinks.length, 3, 'Expected #contact links in desktop nav, mobile drawer, and footer');
+});
+
+test('site.js contact form validates after interaction, opens encoded mailto URL, and copies email', async () => {
+  const makeEl = (id, tag = 'div') => {
+    const attrs = new Map();
+    const listeners = new Map();
+    const classes = new Set();
+    const el = {
+      id,
+      tagName: tag.toUpperCase(),
+      value: '',
+      textContent: '',
+      innerText: '',
+      hidden: false,
+      noValidate: false,
+      focused: false,
+      classList: {
+        add: (c) => classes.add(c),
+        remove: (c) => classes.delete(c),
+        toggle: (c, force) => (force ? classes.add(c) : classes.delete(c)),
+        contains: (c) => classes.has(c),
+      },
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
+      removeAttribute: (k) => attrs.delete(k),
+      hasAttribute: (k) => attrs.has(k),
+      addEventListener: (type, fn) => {
+        if (!listeners.has(type)) listeners.set(type, []);
+        listeners.get(type).push(fn);
+      },
+      dispatch: (type, ev = {}) => {
+        const event = { target: el, currentTarget: el, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...ev };
+        for (const fn of listeners.get(type) || []) fn(event);
+        return event;
+      },
+      checkValidity: () => el.value.length > 0,
+      focus: () => { el.focused = true; },
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      closest: (sel) => (sel === 'button[command="--copy"]' && id === 'copy-email-btn' ? el : null),
+    };
+    return el;
+  };
+
+  const form = makeEl('contact-form', 'form');
+  const subjectEl = makeEl('contact-subject', 'input');
+  subjectEl.setAttribute('data-error', 'contact-subject-error');
+  const bodyEl = makeEl('contact-body', 'textarea');
+  bodyEl.setAttribute('data-error', 'contact-body-error');
+  const subjectErr = makeEl('contact-subject-error', 'p');
+  subjectErr.hidden = true;
+  const bodyErr = makeEl('contact-body-error', 'p');
+  bodyErr.hidden = true;
+  const formStatus = makeEl('contact-form-status', 'p');
+  const emailEl = makeEl('contact-email', 'a');
+  emailEl.textContent = 'auni4040@gmail.com';
+  emailEl.innerText = 'auni4040@gmail.com';
+  const copyBtn = makeEl('copy-email-btn', 'button');
+  copyBtn.setAttribute('command', '--copy');
+  copyBtn.setAttribute('commandfor', 'contact-email');
+  const copyStatus = makeEl('contact-copy-status', 'span');
+
+  const elements = new Map([
+    ['contact-form', form],
+    ['contact-subject', subjectEl],
+    ['contact-body', bodyEl],
+    ['contact-subject-error', subjectErr],
+    ['contact-body-error', bodyErr],
+    ['contact-form-status', formStatus],
+    ['contact-email', emailEl],
+    ['copy-email-btn', copyBtn],
+    ['contact-copy-status', copyStatus],
+  ]);
+
+  const docListeners = new Map();
+  let copiedText = '';
+  const windowObj = {
+    location: { protocol: 'file:', href: 'https://khairul2991.github.io/Dilan/' },
+    scrollY: 0,
+    localStorage: { getItem: () => null, setItem: () => {} },
+    addEventListener: () => {},
+    matchMedia: () => ({ matches: true }),
+  };
+  const documentObj = {
+    documentElement: { lang: 'id' },
+    title: '',
+    activeElement: null,
+    getElementById: (id) => elements.get(id) || null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: (type, fn) => {
+      if (!docListeners.has(type)) docListeners.set(type, []);
+      docListeners.get(type).push(fn);
+    },
+  };
+  const ctx = {
+    window: windowObj,
+    document: documentObj,
+    navigator: {
+      clipboard: {
+        writeText: async (text) => { copiedText = text; },
+      },
+    },
+    requestAnimationFrame: (fn) => fn(),
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    URL,
+    WeakMap,
+  };
+  ctx.window.document = documentObj;
+
+  vm.runInNewContext(fs.readFileSync(path.join(rootDir, 'assets/i18n.js'), 'utf8'), ctx);
+  vm.runInNewContext(fs.readFileSync(path.join(rootDir, 'assets/site.js'), 'utf8'), ctx);
+  for (const fn of docListeners.get('DOMContentLoaded') || []) fn();
+
+  assert.equal(form.noValidate, true);
+
+  // 1. Empty submit flags both fields and focuses first invalid field
+  form.dispatch('submit');
+  assert.equal(subjectEl.getAttribute('aria-invalid'), 'true');
+  assert.equal(subjectEl.getAttribute('aria-describedby'), 'contact-subject-error');
+  assert.equal(subjectErr.hidden, false);
+  assert.equal(bodyEl.getAttribute('aria-invalid'), 'true');
+  assert.equal(bodyErr.hidden, false);
+  assert.equal(subjectEl.focused, true);
+
+  // 2. Whitespace-only input remains invalid
+  subjectEl.value = '   ';
+  subjectEl.dispatch('input');
+  assert.equal(subjectEl.getAttribute('aria-invalid'), 'true');
+
+  // 3. Valid input clears error state immediately on input
+  subjectEl.value = 'Laporan Bug Island';
+  subjectEl.dispatch('input');
+  assert.equal(subjectEl.getAttribute('aria-invalid'), 'false');
+  assert.equal(subjectEl.getAttribute('aria-describedby'), null);
+  assert.equal(subjectErr.hidden, true);
+
+  bodyEl.value = 'Halo,\nBaris kedua';
+  bodyEl.dispatch('input');
+  assert.equal(bodyEl.getAttribute('aria-invalid'), 'false');
+  assert.equal(bodyErr.hidden, true);
+
+  // 4. Valid submit constructs RFC-safe encoded mailto URL and preserves user text
+  form.dispatch('submit');
+  const expectedMailto =
+    'mailto:auni4040@gmail.com?subject=Laporan%20Bug%20Island&body=Halo%2C%0D%0ABaris%20kedua';
+  assert.equal(form.getAttribute('data-last-mailto'), expectedMailto);
+  assert.equal(windowObj.location.href, expectedMailto);
+  assert.equal(formStatus.getAttribute('data-visible'), 'true');
+  assert.match(formStatus.textContent, /auni4040@gmail\.com/);
+  assert.equal(subjectEl.value, 'Laporan Bug Island');
+  assert.equal(bodyEl.value, 'Halo,\nBaris kedua');
+
+  // 5. Clicking copy-email-btn copies address and updates external live region
+  for (const fn of docListeners.get('click') || []) {
+    fn({ target: copyBtn, defaultPrevented: false });
+  }
+  await new Promise((r) => setImmediate(r));
+  assert.equal(copiedText, 'auni4040@gmail.com');
+  assert.equal(copyBtn.hasAttribute('data-copied'), true);
+  assert.equal(copyStatus.getAttribute('data-state'), 'ok');
+  assert.ok(copyStatus.textContent.length > 0);
+});

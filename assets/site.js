@@ -8,6 +8,7 @@
   var RELEASE_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
   var GITHUB_API_LATEST = 'https://api.github.com/repos/Khairul2991/Dilan/releases/latest';
   var RELEASES_LIST_URL = 'https://github.com/Khairul2991/Dilan/releases';
+  var CONTACT_EMAIL = 'auni4040@gmail.com';
   var STAGE_STATES = ['rest', 'lyrics', 'music', 'agents', 'prayer', 'focus'];
   var activeStage = 'lyrics';
   var currentLang = DEFAULT_LANG;
@@ -149,6 +150,27 @@
     var ariaNodes = document.querySelectorAll('[data-i18n-aria]');
     for (var j = 0; j < ariaNodes.length; j++) {
       ariaNodes[j].setAttribute('aria-label', t(ariaNodes[j].getAttribute('data-i18n-aria')));
+    }
+
+    var placeholderNodes = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var p = 0; p < placeholderNodes.length; p++) {
+      placeholderNodes[p].setAttribute('placeholder', t(placeholderNodes[p].getAttribute('data-i18n-placeholder')));
+    }
+
+    var copyBtn = document.getElementById('copy-email-btn');
+    if (copyBtn) {
+      copyBtn.removeAttribute('data-copied');
+      copyBtn.removeAttribute('data-failed');
+    }
+    var copyStatus = document.getElementById('contact-copy-status');
+    if (copyStatus && copyStatus.getAttribute('data-state')) {
+      copyStatus.textContent = '';
+      copyStatus.removeAttribute('data-state');
+    }
+    var formStatus = document.getElementById('contact-form-status');
+    if (formStatus && formStatus.getAttribute('data-visible')) {
+      formStatus.textContent = '';
+      formStatus.removeAttribute('data-visible');
     }
   }
 
@@ -544,7 +566,225 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Scroll Reveal & Subtle Cursor Eye-Tracking on Download Mascot
+     6. Contact Form (mailto composer) & Accessible Copy Email
+     ------------------------------------------------------------------------ */
+  function legacyCopy(text) {
+    var previousFocus = document.activeElement;
+    var field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+    document.body.appendChild(field);
+    field.select();
+    try {
+      return document.execCommand('copy');
+    } catch (_) {
+      return false;
+    } finally {
+      if (field.parentNode) field.parentNode.removeChild(field);
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        try {
+          previousFocus.focus({ preventScroll: true });
+        } catch (_) {
+          previousFocus.focus();
+        }
+      }
+    }
+  }
+
+  function initCopyEmail() {
+    var statusEl = document.getElementById('contact-copy-status');
+    if (!statusEl) return;
+
+    var timer = null;
+    var lastMessage = '';
+
+    function reportCopy(button, ok) {
+      clearTimeout(timer);
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      statusEl.textContent = '';
+      statusEl.removeAttribute('data-state');
+
+      var msg = t(ok ? 'contact.copied' : 'contact.copyFailed');
+      if (msg === lastMessage) msg += '\u00A0';
+      lastMessage = msg;
+
+      button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+      statusEl.setAttribute('data-state', ok ? 'ok' : 'error');
+
+      requestAnimationFrame(function () {
+        statusEl.textContent = msg;
+      });
+
+      timer = setTimeout(function () {
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        statusEl.textContent = '';
+        statusEl.removeAttribute('data-state');
+      }, 2200);
+    }
+
+    function copyFromTarget(button, target) {
+      var text = target ? String(target.innerText || target.textContent || '').trim() : '';
+      if (!text) return;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(function () {
+            reportCopy(button, true);
+          })
+          .catch(function () {
+            reportCopy(button, legacyCopy(text));
+          });
+      } else {
+        reportCopy(button, legacyCopy(text));
+      }
+    }
+
+    if ('CommandEvent' in window) {
+      document.addEventListener(
+        'command',
+        function (ev) {
+          if (ev.command === '--copy' && ev.source && ev.source.id === 'copy-email-btn') {
+            copyFromTarget(ev.source, ev.target);
+          }
+        },
+        true
+      );
+    } else {
+      document.addEventListener('click', function (ev) {
+        if (ev.defaultPrevented) return;
+        var button = ev.target && ev.target.closest ? ev.target.closest('button[command="--copy"]') : null;
+        if (!button || button.id !== 'copy-email-btn') return;
+        var target = document.getElementById(button.getAttribute('commandfor'));
+        if (target) copyFromTarget(button, target);
+      });
+    }
+  }
+
+  function initContactForm() {
+    var form = document.getElementById('contact-form');
+    if (!form) return;
+    var subjectEl = document.getElementById('contact-subject');
+    var bodyEl = document.getElementById('contact-body');
+    var statusEl = document.getElementById('contact-form-status');
+    if (!subjectEl || !bodyEl) return;
+
+    // Enable bilingual inline validation while keeping native attributes as no-JS fallback.
+    form.noValidate = true;
+
+    var fields = [subjectEl, bodyEl];
+    var touched = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var statusTimer = null;
+    var lastFormStatus = '';
+
+    function getState(el) {
+      if (!touched) return { dirty: true, blurred: true };
+      var st = touched.get(el);
+      if (!st) {
+        st = { dirty: false, blurred: false };
+        touched.set(el, st);
+      }
+      return st;
+    }
+
+    function linkError(el, show) {
+      var errorId = el.getAttribute('data-error');
+      if (!errorId) return;
+      var errorEl = document.getElementById(errorId);
+      if (errorEl) errorEl.hidden = !show;
+
+      var ids = (el.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter(function (id) {
+          return id && id !== errorId;
+        });
+      if (show) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    }
+
+    function validateField(el) {
+      var trimmed = String(el.value || '').trim();
+      var valid = trimmed.length > 0 && el.checkValidity();
+      el.classList.toggle('is-invalid', !valid);
+      el.setAttribute('aria-invalid', valid ? 'false' : 'true');
+      linkError(el, !valid);
+      return valid;
+    }
+
+    for (var i = 0; i < fields.length; i++) {
+      (function (el) {
+        el.addEventListener('input', function () {
+          var st = getState(el);
+          st.dirty = true;
+          if (st.blurred || el.classList.contains('is-invalid')) {
+            validateField(el);
+          }
+        });
+
+        el.addEventListener('blur', function () {
+          var st = getState(el);
+          st.blurred = true;
+          if (st.dirty) validateField(el);
+        });
+      })(fields[i]);
+    }
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+
+      var firstInvalid = null;
+      for (var k = 0; k < fields.length; k++) {
+        var st = getState(fields[k]);
+        st.dirty = true;
+        st.blurred = true;
+        if (!validateField(fields[k]) && !firstInvalid) {
+          firstInvalid = fields[k];
+        }
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      var subject = subjectEl.value.trim();
+      var body = bodyEl.value.trim().replace(/\r?\n/g, '\r\n');
+      var mailtoUrl =
+        'mailto:' +
+        CONTACT_EMAIL +
+        '?subject=' +
+        encodeURIComponent(subject) +
+        '&body=' +
+        encodeURIComponent(body);
+
+      form.setAttribute('data-last-mailto', mailtoUrl);
+
+      if (statusEl) {
+        clearTimeout(statusTimer);
+        var openMsg = t('contact.openingMail');
+        if (openMsg === lastFormStatus) openMsg += '\u00A0';
+        lastFormStatus = openMsg;
+        statusEl.textContent = '';
+        statusEl.setAttribute('data-visible', 'true');
+        requestAnimationFrame(function () {
+          statusEl.textContent = openMsg;
+        });
+        statusTimer = setTimeout(function () {
+          statusEl.textContent = '';
+          statusEl.removeAttribute('data-visible');
+        }, 5000);
+      }
+
+      window.location.href = mailtoUrl;
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Scroll Reveal & Subtle Cursor Eye-Tracking on Download Mascot
      ------------------------------------------------------------------------ */
   function initReveal() {
     var items = document.querySelectorAll('.reveal');
@@ -602,6 +842,8 @@
     initRegionalToggle();
     initReleaseManifest();
     initCopyHash();
+    initCopyEmail();
+    initContactForm();
     initReveal();
     initMascotGaze();
   });

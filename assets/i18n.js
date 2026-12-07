@@ -8,6 +8,7 @@ window.DILAN_I18N = {
     'nav.free': 'Semua Gratis',
     'nav.privacy': 'Privasi',
     'nav.download': 'Unduh',
+    'nav.contact': 'Kontak',
     'nav.cta': 'Unduh',
     'nav.menuLabel': 'Buka menu navigasi',
 
@@ -128,6 +129,22 @@ window.DILAN_I18N = {
     'faq.q3': 'Apakah Chat AI dan Agents AI wajib menggunakan layanan berbayar?',
     'faq.a3': 'Tidak. Anda bisa menjalankan Chat AI 100% lokal lewat Ollama tanpa biaya API, atau menghubungkan kunci API Anda sendiri (OpenAI, Anthropic, Gemini) serta CLI lokal yang sudah terpasang. Agents AI bridge bekerja lokal melalui Windows named pipe.',
 
+    'contact.kicker': 'Kontak',
+    'contact.title': 'Ada pertanyaan, masukan, atau laporan bug?',
+    'contact.desc': 'Tulis judul dan pesan Anda di sini. Saat dikirim, aplikasi email Anda akan terbuka otomatis ke pengembang Dilan dengan isi yang sudah terisi.',
+    'contact.emailLabel': 'Email tujuan',
+    'contact.ctaCopy': 'Salin Email',
+    'contact.copied': 'Email tersalin ke papan klip.',
+    'contact.copyFailed': 'Gagal menyalin email. Salin alamat secara manual.',
+    'contact.subjectLabel': 'Judul',
+    'contact.subjectPlaceholder': 'Misal: Laporan bug atau saran fitur',
+    'contact.subjectError': 'Mohon isi judul pesan terlebih dahulu.',
+    'contact.bodyLabel': 'Pesan',
+    'contact.bodyPlaceholder': 'Tulis detail pertanyaan, kendala, atau masukan Anda...',
+    'contact.bodyError': 'Mohon tulis isi pesan terlebih dahulu.',
+    'contact.ctaSend': 'Kirim lewat Email',
+    'contact.openingMail': 'Membuka aplikasi email ke auni4040@gmail.com...',
+
     'footer.tagline': 'Aplikasi Dynamic Island untuk Windows.',
     'footer.manifest': 'Manifest Update'
   },
@@ -140,6 +157,7 @@ window.DILAN_I18N = {
     'nav.free': 'All Free',
     'nav.privacy': 'Privacy',
     'nav.download': 'Download',
+    'nav.contact': 'Contact',
     'nav.cta': 'Download',
     'nav.menuLabel': 'Open navigation menu',
 
@@ -259,6 +277,22 @@ window.DILAN_I18N = {
     'faq.a2': 'Open PowerShell in the folder containing dilan.exe and run: Get-FileHash .\\dilan.exe -Algorithm SHA256. Compare the output against the official hash listed in the Download section or update/latest.json.',
     'faq.q3': 'Do AI Chat and AI Agents require a paid subscription?',
     'faq.a3': 'No. You can run AI Chat 100% locally with Ollama at zero API cost, bring your own API key (OpenAI, Anthropic, Gemini), or relay through installed local CLIs. The AI Agents bridge runs locally over a Windows named pipe.',
+
+    'contact.kicker': 'Contact',
+    'contact.title': 'Questions, feedback, or bug reports?',
+    'contact.desc': 'Write your subject and message here. Submitting opens your email app pre-filled to the Dilan developer.',
+    'contact.emailLabel': 'Recipient email',
+    'contact.ctaCopy': 'Copy Email',
+    'contact.copied': 'Email copied to clipboard.',
+    'contact.copyFailed': 'Could not copy email. Please copy the address manually.',
+    'contact.subjectLabel': 'Subject',
+    'contact.subjectPlaceholder': 'e.g. Bug report or feature idea',
+    'contact.subjectError': 'Please enter a subject first.',
+    'contact.bodyLabel': 'Message',
+    'contact.bodyPlaceholder': 'Describe your question, issue, or suggestion...',
+    'contact.bodyError': 'Please enter a message first.',
+    'contact.ctaSend': 'Send via Email',
+    'contact.openingMail': 'Opening your email app to auni4040@gmail.com...',
 
     'footer.tagline': 'Dynamic Island desktop app for Windows.',
     'footer.manifest': 'Update Manifest'
