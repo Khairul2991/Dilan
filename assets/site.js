@@ -254,6 +254,40 @@
     });
   }
 
+  function initSectionLinks() {
+    document.addEventListener('click', function (ev) {
+      if (
+        ev.defaultPrevented ||
+        ev.button !== 0 ||
+        ev.metaKey ||
+        ev.ctrlKey ||
+        ev.shiftKey ||
+        ev.altKey
+      ) {
+        return;
+      }
+      var link = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+      if (!link || (link.classList && link.classList.contains('skip-link'))) return;
+
+      var href = link.getAttribute('href');
+      if (!href || href === '#') return;
+      var target = document.getElementById(href.slice(1));
+      if (!target) return;
+
+      ev.preventDefault();
+      var top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY));
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
+      }
+      if (window.history && typeof window.history.replaceState === 'function') {
+        try {
+          window.history.replaceState(null, '', href);
+        } catch (_) {}
+      }
+    });
+  }
+
   /* ------------------------------------------------------------------------
      3. 6-Chapter Interactive Dynamic Island Stage
      ------------------------------------------------------------------------ */
@@ -838,6 +872,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     initLanguage();
     initNav();
+    initSectionLinks();
     initStage();
     initRegionalToggle();
     initReleaseManifest();

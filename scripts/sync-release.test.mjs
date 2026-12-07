@@ -289,23 +289,30 @@ test('site.js contact form validates after interaction, opens encoded mailto URL
   assert.ok(copyStatus.textContent.length > 0);
 });
 
-test('content sections occupy at least one full viewport below sticky nav while Hero and Stage stay grouped', () => {
+test('all landing sections occupy full 100dvh with y=0 scroll alignment', () => {
   const css = fs.readFileSync(path.join(rootDir, 'assets/site.css'), 'utf8');
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
   assert.match(css, /--nav-h:\s*64px;/);
-  const sectionRule = css.match(/\.section\s*\{[^}]+\}/);
-  assert.ok(sectionRule, 'Missing .section rule');
-  assert.match(sectionRule[0], /min-height:\s*calc\(100dvh\s*-\s*var\(--nav-h\)\);/);
-  assert.match(sectionRule[0], /display:\s*flex;/);
-  assert.match(sectionRule[0], /justify-content:\s*center;/);
-  assert.match(sectionRule[0], /scroll-margin-top:\s*var\(--nav-h\);/);
+  for (const selector of ['\\.hero', '\\.stage-section', '\\.section']) {
+    const match = css.match(new RegExp(`${selector}\\s*\\{[^}]+\\}`));
+    assert.ok(match, `Missing ${selector} rule`);
+    assert.match(match[0], /min-height:\s*100dvh;/, `${selector} missing 100dvh`);
+    assert.match(match[0], /display:\s*flex;/, `${selector} missing flex centering`);
+    assert.match(match[0], /justify-content:\s*center;/, `${selector} missing justify-content`);
+    assert.match(match[0], /scroll-margin-top:\s*0;/, `${selector} missing scroll-margin-top: 0`);
+  }
   assert.doesNotMatch(css, /\.section--contact\s*\{/);
 
-  // Hero and Stage stay unified (neither uses .section) while all 5 content sections use .section
-  assert.match(html, /<section class="hero" id="top">/);
-  assert.match(html, /<section class="stage-section" id="stage"/);
-  for (const id of ['features', 'free', 'privacy', 'download', 'contact']) {
-    assert.match(html, new RegExp(`<section class="section(?:\\s+[^"]*)?" id="${id}">`));
+  for (const [cls, id] of [
+    ['hero', 'top'],
+    ['stage-section', 'stage'],
+    ['section', 'features'],
+    ['section', 'free'],
+    ['section', 'privacy'],
+    ['section', 'download'],
+    ['section section--contact', 'contact'],
+  ]) {
+    assert.match(html, new RegExp(`<section class="${cls}" id="${id}"`));
   }
 });
