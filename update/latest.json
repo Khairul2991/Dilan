@@ -1,22 +1,22 @@
 {
   "schema": 1,
   "app": "Dilan",
-  "version": "1.2.1",
+  "version": "1.2.0",
   "platform": "windows-x64",
-  "publishedAt": "2026-12-09T16:23:00Z",
-  "downloadUrl": "https://github.com/Khairul2991/Dilan/releases/download/v1.2.1/Dilan-Setup-1.2.1.exe",
-  "assetName": "Dilan-Setup-1.2.1.exe",
-  "assetSizeBytes": 15507456,
-  "releasePageUrl": "https://github.com/Khairul2991/Dilan/releases/tag/v1.2.1",
+  "publishedAt": "2026-12-09T04:14:25Z",
+  "downloadUrl": "https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Setup-1.2.0.exe",
+  "assetName": "Dilan-Setup-1.2.0.exe",
+  "assetSizeBytes": 15451136,
+  "releasePageUrl": "https://github.com/Khairul2991/Dilan/releases/tag/v1.2.0",
   "releasesListUrl": "https://github.com/Khairul2991/Dilan/releases",
   "sha256": {
-    "installer": "A9500D79C18F30ACAABAFC5C3D1F9DF7EA733B75707B6D15A57FE39848682FB9",
-    "zip": "6BEB9A50EFA53919B30AF00424284FC5A53CDDDD23769EF6863BF763280D07E4",
-    "dilan.exe": "12EF2863793813590123D7398AE1216D0C82C3A81AB763B5F44A91E4462EECFF",
-    "app.so": "EB1B18DC0DF962588A488CABE6A33906AADE9C7C4490957DC1F38B7C7D7E721C"
+    "installer": "8C874AE367A0272F5D7BB417E0A1465AE85516987525BAB3A5B5FC8B8427C05B",
+    "zip": "43F727D51E393A1305FD2374093919B3CF34651880E72C1743A5C42550FBD132",
+    "dilan.exe": "6BE3418154B7784EADCF008DC0D6F5088E29687F609AB1C9EA7A0BD12A22D587",
+    "app.so": "3968C5BD4E1164FB8B24F4798B56CF8B0472724819CCC0F943B754119798BDB4"
   },
   "releaseNotes": {
-    "id": "Rilis v1.2.1: Perombakan UX Chat AI (kirim instan tanpa konfirmasi, streaming langsung HTTP & CLI, 1-row composer rata tengah, tangkapan layar 1 klik + Mode Web konsisten), bilah sub-tab Pengaturan sticky, serta perbaikan stabilitas & keamanan menyeluruh pada Dart dan native Win32.",
-    "en": "Release v1.2.1: AI Chat UX overhaul (instant send without confirmation dialogs, live HTTP & CLI streaming, centered 1-row composer, 1-click screenshot + consistent Web mode), sticky Settings sub-tab bar, and comprehensive Dart & native Win32 stability and security fixes."
+    "id": "Rilis v1.2.0 untuk Windows 10/11 (x64). Lihat catatan lengkap pada halaman GitHub Releases.",
+    "en": "Release v1.2.0 for Windows 10/11 (x64). See full release notes on GitHub Releases."
   }
 }
