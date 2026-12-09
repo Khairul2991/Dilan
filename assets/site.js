@@ -4,7 +4,7 @@
 
   var DEFAULT_LANG = 'id';
   var STORAGE_KEY = 'dilan_web_lang';
-  var RELEASE_CACHE_KEY = 'dilan_web_release_cache_v1';
+  var RELEASE_CACHE_KEY = 'dilan_web_release_cache_v2';
   var RELEASE_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
   var GITHUB_API_LATEST = 'https://api.github.com/repos/Khairul2991/Dilan/releases/latest';
   var RELEASES_LIST_URL = 'https://github.com/Khairul2991/Dilan/releases';
@@ -14,14 +14,15 @@
   var currentLang = DEFAULT_LANG;
 
   var releaseData = {
-    version: '1.1.0',
-    downloadUrl: 'https://github.com/Khairul2991/Dilan/releases/download/v1.1.0/Dilan-Windows-x64-1.1.0.zip',
-    assetName: 'Dilan-Windows-x64-1.1.0.zip',
-    assetSizeBytes: 15634065,
-    releasePageUrl: 'https://github.com/Khairul2991/Dilan/releases/tag/v1.1.0',
+    version: '1.2.0',
+    downloadUrl: 'https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Setup-1.2.0.exe',
+    assetName: 'Dilan-Setup-1.2.0.exe',
+    assetSizeBytes: 15452672,
+    releasePageUrl: 'https://github.com/Khairul2991/Dilan/releases/tag/v1.2.0',
     releasesListUrl: RELEASES_LIST_URL,
-    sha256Exe: '4AEC989CD6EE600A7E5537A74E09052652DC554A761FBC553A2B0A6D8ED7F968',
-    sha256Zip: 'F4E6C481957CECC1E53235AA51339A5B2D958E61371B5ECA82B4066CD622EB73'
+    sha256Installer: '0B126E991D6546B176A44179EFA947212527B6DF48A54323B726B0A2044ABD73',
+    sha256Exe: '6BE3418154B7784EADCF008DC0D6F5088E29687F609AB1C9EA7A0BD12A22D587',
+    sha256Zip: ''
   };
 
   function dict(lang) {
@@ -90,7 +91,7 @@
   }
 
   function isDirectDownloadUrl(url) {
-    return isOfficialDilanUrl(url) && /\/releases\/download\/.+\.zip$/i.test(url);
+    return isOfficialDilanUrl(url) && /\/releases\/download\/.+\.(exe|zip)$/i.test(url);
   }
 
   function formatMegabytes(bytes) {
@@ -106,15 +107,20 @@
     return m ? m[1].toUpperCase() : '';
   }
 
-  function pickZipAsset(assets) {
+  function pickReleaseAsset(assets) {
     if (!Array.isArray(assets)) return null;
+    var installers = [];
     var zips = [];
     for (var i = 0; i < assets.length; i++) {
       var a = assets[i];
-      if (a && typeof a.name === 'string' && /\.zip$/i.test(a.name) && isOfficialDilanUrl(a.browser_download_url)) {
+      if (!a || typeof a.name !== 'string' || !isOfficialDilanUrl(a.browser_download_url)) continue;
+      if (/^dilan-setup-.*\.exe$/i.test(a.name)) {
+        installers.push(a);
+      } else if (/\.zip$/i.test(a.name)) {
         zips.push(a);
       }
     }
+    if (installers.length) return installers[0];
     if (!zips.length) return null;
     for (var j = 0; j < zips.length; j++) {
       if (/^dilan-windows-x64-/i.test(zips[j].name)) return zips[j];
@@ -123,13 +129,16 @@
   }
 
   function activeSha256() {
+    if (releaseData.sha256Installer && /\.exe$/i.test(releaseData.assetName || '')) {
+      return { labelKey: 'download.metaHashInstallerLabel', value: releaseData.sha256Installer };
+    }
     if (releaseData.sha256Exe) {
       return { labelKey: 'download.metaHashLabel', value: releaseData.sha256Exe };
     }
     if (releaseData.sha256Zip) {
       return { labelKey: 'download.metaHashZipLabel', value: releaseData.sha256Zip };
     }
-    return { labelKey: 'download.metaHashLabel', value: '' };
+    return { labelKey: 'download.metaHashInstallerLabel', value: '' };
   }
 
   /* ------------------------------------------------------------------------
@@ -404,7 +413,7 @@
         ? releaseData.downloadUrl
         : RELEASES_LIST_URL;
       if (direct) {
-        dlPrimary.setAttribute('download', releaseData.assetName || ('Dilan-Windows-x64-' + ver + '.zip'));
+        dlPrimary.setAttribute('download', releaseData.assetName || ('Dilan-Setup-' + ver + '.exe'));
         dlPrimary.removeAttribute('target');
         dlPrimary.removeAttribute('rel');
       } else {
@@ -462,6 +471,7 @@
         typeof candidate.assetSizeBytes === 'number' && candidate.assetSizeBytes > 0
           ? candidate.assetSizeBytes
           : 0;
+      releaseData.sha256Installer = candidate.sha256Installer || '';
       releaseData.sha256Exe = candidate.sha256Exe || '';
       releaseData.sha256Zip = candidate.sha256Zip || '';
     } else {
@@ -471,6 +481,7 @@
       if (typeof candidate.assetSizeBytes === 'number' && candidate.assetSizeBytes > 0) {
         releaseData.assetSizeBytes = candidate.assetSizeBytes;
       }
+      if (candidate.sha256Installer) releaseData.sha256Installer = candidate.sha256Installer;
       if (candidate.sha256Exe) releaseData.sha256Exe = candidate.sha256Exe;
       if (candidate.sha256Zip) releaseData.sha256Zip = candidate.sha256Zip;
     }
@@ -517,19 +528,22 @@
         if (!rel || typeof rel !== 'object') return;
         var ver = normalizeVersion(rel.tag_name);
         if (!ver) return;
-        var zip = pickZipAsset(rel.assets);
+        var asset = pickReleaseAsset(rel.assets);
         var pageUrl = isOfficialDilanUrl(rel.html_url) ? rel.html_url : RELEASES_LIST_URL;
+        var assetHash = asset
+          ? extractHashFromBody(rel.body, asset.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          : '';
+        var isExeAsset = asset && /\.exe$/i.test(asset.name);
         var candidate = {
           version: ver,
-          downloadUrl: zip ? zip.browser_download_url : pageUrl,
-          assetName: zip ? zip.name : '',
-          assetSizeBytes: zip && typeof zip.size === 'number' ? zip.size : 0,
+          downloadUrl: asset ? asset.browser_download_url : pageUrl,
+          assetName: asset ? asset.name : '',
+          assetSizeBytes: asset && typeof asset.size === 'number' ? asset.size : 0,
           releasePageUrl: pageUrl,
           releasesListUrl: RELEASES_LIST_URL,
+          sha256Installer: isExeAsset ? assetHash : '',
           sha256Exe: extractHashFromBody(rel.body, 'dilan\\.exe'),
-          sha256Zip: zip
-            ? extractHashFromBody(rel.body, zip.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-            : ''
+          sha256Zip: !isExeAsset ? assetHash : ''
         };
         writeReleaseCache(candidate);
         if (mergeReleaseCandidate(candidate, !isDirectDownloadUrl(releaseData.downloadUrl))) {
@@ -560,6 +574,7 @@
             assetSizeBytes: data.assetSizeBytes,
             releasePageUrl: data.releasePageUrl,
             releasesListUrl: data.releasesListUrl || RELEASES_LIST_URL,
+            sha256Installer: data.sha256 && typeof data.sha256.installer === 'string' ? data.sha256.installer : '',
             sha256Exe: data.sha256 && typeof data.sha256['dilan.exe'] === 'string' ? data.sha256['dilan.exe'] : '',
             sha256Zip: data.sha256 && typeof data.sha256.zip === 'string' ? data.sha256.zip : ''
           },
