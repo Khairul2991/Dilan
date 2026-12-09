@@ -10,9 +10,9 @@
   "releasePageUrl": "https://github.com/Khairul2991/Dilan/releases/tag/v1.2.0",
   "releasesListUrl": "https://github.com/Khairul2991/Dilan/releases",
   "sha256": {
-    "installer": "6995702E6A4E49A8A0E4ECBE4E61718E551F92D00DDF4874C44029DB24234C7D",
+    "installer": "282FD67AEC984186CB29EA6E4F420E489F8568394BBAC06C2999A6B9560C47C8",
     "dilan.exe": "6BE3418154B7784EADCF008DC0D6F5088E29687F609AB1C9EA7A0BD12A22D587",
-    "app.so": "41F2B5DD72D0D97CAF028277E5EC275055CCD68CA7C8025582F0C2790BD3352D"
+    "app.so": "3749AAC25033A3C1B5E1E1C81F2497E725F4E0B401A4C6FBDDA45E5F6C6B1E42"
   },
   "releaseNotes": {
     "id": "Rilis v1.2.0: Windows Setup Wizard resmi (Dilan-Setup-1.2.0.exe) dengan uninstaller, penyelarasan maskot Dilan Biru di seluruh aplikasi & ikon .exe, Liquid Glass native, slider volume notifikasi internal, dan pembukaan jendela tanpa glitch.",
