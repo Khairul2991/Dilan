@@ -1,21 +1,20 @@
 {
   "schema": 1,
   "app": "Dilan",
-  "version": "1.2.0",
+  "version": "1.1.0",
   "platform": "windows-x64",
-  "publishedAt": "2026-12-09T03:10:00Z",
-  "downloadUrl": "https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Setup-1.2.0.exe",
-  "assetName": "Dilan-Setup-1.2.0.exe",
-  "assetSizeBytes": 15456768,
-  "releasePageUrl": "https://github.com/Khairul2991/Dilan/releases/tag/v1.2.0",
+  "publishedAt": "2026-12-07T03:14:01Z",
+  "downloadUrl": "https://github.com/Khairul2991/Dilan/releases/download/v1.1.0/Dilan-Windows-x64-1.1.0.zip",
+  "assetName": "Dilan-Windows-x64-1.1.0.zip",
+  "assetSizeBytes": 15634065,
+  "releasePageUrl": "https://github.com/Khairul2991/Dilan/releases/tag/v1.1.0",
   "releasesListUrl": "https://github.com/Khairul2991/Dilan/releases",
   "sha256": {
-    "installer": "282FD67AEC984186CB29EA6E4F420E489F8568394BBAC06C2999A6B9560C47C8",
-    "dilan.exe": "6BE3418154B7784EADCF008DC0D6F5088E29687F609AB1C9EA7A0BD12A22D587",
-    "app.so": "3749AAC25033A3C1B5E1E1C81F2497E725F4E0B401A4C6FBDDA45E5F6C6B1E42"
+    "zip": "F4E6C481957CECC1E53235AA51339A5B2D958E61371B5ECA82B4066CD622EB73",
+    "dilan.exe": "4AEC989CD6EE600A7E5537A74E09052652DC554A761FBC553A2B0A6D8ED7F968"
   },
   "releaseNotes": {
-    "id": "Rilis v1.2.0: Windows Setup Wizard resmi (Dilan-Setup-1.2.0.exe) dengan uninstaller, penyelarasan maskot Dilan Biru di seluruh aplikasi & ikon .exe, Liquid Glass native, slider volume notifikasi internal, dan pembukaan jendela tanpa glitch.",
-    "en": "Release v1.2.0: Official Windows Setup Wizard (Dilan-Setup-1.2.0.exe) with uninstaller, unified Blue Dilan mascot across app & .exe icons, native Liquid Glass, internal notification volume slider, and glitch-free first-open transitions."
+    "id": "Rilis v1.1.0 untuk Windows 10/11 (x64). Lihat catatan lengkap pada halaman GitHub Releases.",
+    "en": "Release v1.1.0 for Windows 10/11 (x64). See full release notes on GitHub Releases."
   }
 }
