@@ -17,10 +17,10 @@
     version: '1.2.0',
     downloadUrl: 'https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Setup-1.2.0.exe',
     assetName: 'Dilan-Setup-1.2.0.exe',
-    assetSizeBytes: 15452672,
+    assetSizeBytes: 15454720,
     releasePageUrl: 'https://github.com/Khairul2991/Dilan/releases/tag/v1.2.0',
     releasesListUrl: RELEASES_LIST_URL,
-    sha256Installer: '0B126E991D6546B176A44179EFA947212527B6DF48A54323B726B0A2044ABD73',
+    sha256Installer: '0215EDD2A37A3CE1B7EB8DF333F728910B1DF08AEE505BCA3DC7499B9107013D',
     sha256Exe: '6BE3418154B7784EADCF008DC0D6F5088E29687F609AB1C9EA7A0BD12A22D587',
     sha256Zip: ''
   };

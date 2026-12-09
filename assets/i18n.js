@@ -126,7 +126,7 @@ window.DILAN_I18N = {
     'faq.q1': 'Bagaimana cara memasang dan jika muncul peringatan Windows SmartScreen?',
     'faq.a1': 'Unduh Dilan-Setup terbaru, jalankan panel pemasangan (pilih folder, pintasan Menu Mulai/Desktop, dan opsi autostart), lalu klik Pasang. Karena rilis independen belum memakai sertifikat code-signing komersial, Windows SmartScreen mungkin menampilkan peringatan pertama kali: pilih "More info" lalu "Run anyway", dan pastikan SHA-256 berkas cocok dengan checksum resmi di atas.',
     'faq.q2': 'Bagaimana cara memverifikasi checksum SHA-256 di Windows?',
-    'faq.a2': 'Buka PowerShell di folder tempat berkas installer berada, lalu jalankan: Get-FileHash .\\Dilan-Setup-1.2.0.exe -Algorithm SHA256. Bandingkan nilai hash yang keluar dengan SHA-256 resmi pada bagian Unduh atau di berkas update/latest.json.',
+    'faq.a2': 'Buka PowerShell di folder tempat berkas installer berada, lalu jalankan: Get-FileHash .\\Dilan-Setup-{version}.exe -Algorithm SHA256. Bandingkan nilai hash yang keluar dengan SHA-256 resmi pada bagian Unduh atau di berkas update/latest.json.',
     'faq.q3': 'Apakah Chat AI dan Agents AI wajib menggunakan layanan berbayar?',
     'faq.a3': 'Tidak. Anda bisa menjalankan Chat AI 100% lokal lewat Ollama tanpa biaya API, atau menghubungkan kunci API Anda sendiri (OpenAI, Anthropic, Gemini) serta CLI lokal yang sudah terpasang. Agents AI bridge bekerja lokal melalui Windows named pipe.',
 
@@ -276,7 +276,7 @@ window.DILAN_I18N = {
     'faq.q1': 'How do I install Dilan if Windows SmartScreen shows a prompt?',
     'faq.a1': 'Download the latest Dilan-Setup installer, run the setup wizard (choose install folder, Start Menu/Desktop shortcuts, and startup option), and click Install. Because independent builds are not yet signed with a commercial certificate, Windows SmartScreen may prompt once: click "More info" then "Run anyway", and verify the SHA-256 checksum matches the official hash above.',
     'faq.q2': 'How can I verify the SHA-256 checksum on Windows?',
-    'faq.a2': 'Open PowerShell in the folder containing the installer and run: Get-FileHash .\\Dilan-Setup-1.2.0.exe -Algorithm SHA256. Compare the output against the official hash listed in the Download section or update/latest.json.',
+    'faq.a2': 'Open PowerShell in the folder containing the installer and run: Get-FileHash .\\Dilan-Setup-{version}.exe -Algorithm SHA256. Compare the output against the official hash listed in the Download section or update/latest.json.',
     'faq.q3': 'Do AI Chat and AI Agents require a paid subscription?',
     'faq.a3': 'No. You can run AI Chat 100% locally with Ollama at zero API cost, bring your own API key (OpenAI, Anthropic, Gemini), or relay through installed local CLIs. The AI Agents bridge runs locally over a Windows named pipe.',
 
