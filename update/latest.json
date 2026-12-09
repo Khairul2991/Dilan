@@ -1,22 +1,22 @@
 {
   "schema": 1,
   "app": "Dilan",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "platform": "windows-x64",
-  "publishedAt": "2026-12-09T04:14:25Z",
-  "downloadUrl": "https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Setup-1.2.0.exe",
-  "assetName": "Dilan-Setup-1.2.0.exe",
-  "assetSizeBytes": 15451136,
-  "releasePageUrl": "https://github.com/Khairul2991/Dilan/releases/tag/v1.2.0",
+  "publishedAt": "2026-12-09T15:45:10Z",
+  "downloadUrl": "https://github.com/Khairul2991/Dilan/releases/download/v1.2.1/Dilan-Setup-1.2.1.exe",
+  "assetName": "Dilan-Setup-1.2.1.exe",
+  "assetSizeBytes": 15502336,
+  "releasePageUrl": "https://github.com/Khairul2991/Dilan/releases/tag/v1.2.1",
   "releasesListUrl": "https://github.com/Khairul2991/Dilan/releases",
   "sha256": {
-    "installer": "8C874AE367A0272F5D7BB417E0A1465AE85516987525BAB3A5B5FC8B8427C05B",
-    "zip": "43F727D51E393A1305FD2374093919B3CF34651880E72C1743A5C42550FBD132",
-    "dilan.exe": "6BE3418154B7784EADCF008DC0D6F5088E29687F609AB1C9EA7A0BD12A22D587",
-    "app.so": "3968C5BD4E1164FB8B24F4798B56CF8B0472724819CCC0F943B754119798BDB4"
+    "installer": "04D58AB53E2F79AA718ED4E5940FE68D929D851BD3E884F9F2242A0840A8CF24",
+    "zip": "6BEB9A50EFA53919B30AF00424284FC5A53CDDDD23769EF6863BF763280D07E4",
+    "dilan.exe": "12EF2863793813590123D7398AE1216D0C82C3A81AB763B5F44A91E4462EECFF",
+    "app.so": "EB1B18DC0DF962588A488CABE6A33906AADE9C7C4490957DC1F38B7C7D7E721C"
   },
   "releaseNotes": {
-    "id": "Rilis v1.2.0: Windows Setup Wizard resmi (Dilan-Setup-1.2.0.exe) dengan uninstaller, penyelarasan maskot Dilan Biru di seluruh aplikasi & ikon .exe, Liquid Glass native, slider volume notifikasi internal, dan pembukaan jendela tanpa glitch.",
-    "en": "Release v1.2.0: Official Windows Setup Wizard (Dilan-Setup-1.2.0.exe) with uninstaller, unified Blue Dilan mascot across app & .exe icons, native Liquid Glass, internal notification volume slider, and glitch-free first-open transitions."
+    "id": "Rilis v1.2.1: Perombakan UX Chat AI (kirim instan tanpa konfirmasi, streaming langsung HTTP & CLI, 1-row composer rata tengah, tangkapan layar 1 klik + Mode Web konsisten), bilah sub-tab Pengaturan sticky, serta perbaikan stabilitas & keamanan menyeluruh pada Dart dan native Win32.",
+    "en": "Release v1.2.1: AI Chat UX overhaul (instant send without confirmation dialogs, live HTTP & CLI streaming, centered 1-row composer, 1-click screenshot + consistent Web mode), sticky Settings sub-tab bar, and comprehensive Dart & native Win32 stability and security fixes."
   }
 }
