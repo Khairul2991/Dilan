@@ -106,7 +106,7 @@ window.DILAN_I18N = {
     'privacy.c2.title': 'Koneksi hanya saat Anda pakai',
     'privacy.c2.body': 'Tanpa telemetri atau analitik latar belakang. Kueri lirik, salat, cuaca, atau AI hanya aktif sesuai fitur yang Anda buka.',
     'privacy.c3.title': 'Checksum rilis dapat diverifikasi',
-    'privacy.c3.body': 'Setiap rilis mencantumkan hash SHA-256 resmi untuk dilan.exe agar integritas berkas mudah diperiksa lewat PowerShell.',
+    'privacy.c3.body': 'Setiap rilis mencantumkan hash SHA-256 resmi untuk berkas installer agar integritas berkas mudah diperiksa lewat PowerShell.',
 
     'download.title': 'Unduh Dilan untuk Windows.',
     'download.subtitle': 'Ringan, siap pakai di Windows 10 dan Windows 11 (64-bit), sepenuhnya gratis.',
@@ -256,7 +256,7 @@ window.DILAN_I18N = {
     'privacy.c2.title': 'Network only when you use it',
     'privacy.c2.body': 'No background analytics or tracking beacons. Online lyrics, prayer times, weather, or AI requests run only when invoked.',
     'privacy.c3.title': 'Verifiable release checksums',
-    'privacy.c3.body': 'Every release publishes the official SHA-256 hash for dilan.exe so you can verify file integrity directly in PowerShell.',
+    'privacy.c3.body': 'Every release publishes the official SHA-256 hash for the installer file so you can verify file integrity directly in PowerShell.',
 
     'download.title': 'Download Dilan for Windows.',
     'download.subtitle': 'Lightweight, built for Windows 10 and Windows 11 (64-bit), completely free.',

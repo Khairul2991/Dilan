@@ -514,7 +514,7 @@
             </span>
             <h3 data-i18n="privacy.c3.title">Checksum rilis dapat diverifikasi</h3>
             <p data-i18n="privacy.c3.body">
-              Setiap rilis mencantumkan hash SHA-256 resmi untuk dilan.exe agar integritas berkas mudah diperiksa lewat PowerShell.
+              Setiap rilis mencantumkan hash SHA-256 resmi untuk berkas installer agar integritas berkas mudah diperiksa lewat PowerShell.
             </p>
           </article>
         </div>
@@ -593,7 +593,7 @@
             <details>
               <summary data-i18n="faq.q2">Bagaimana cara memverifikasi checksum SHA-256 di Windows?</summary>
               <p class="faq__body" data-i18n="faq.a2">
-                Buka PowerShell di folder tempat dilan.exe berada, lalu jalankan perintah: Get-FileHash .\dilan.exe -Algorithm SHA256. Bandingkan nilai hash yang keluar dengan SHA-256 resmi pada bagian Unduh atau di berkas update/latest.json.
+                Buka PowerShell di folder tempat berkas installer berada, lalu jalankan: Get-FileHash .\Dilan-Setup-1.2.0.exe -Algorithm SHA256. Bandingkan nilai hash yang keluar dengan SHA-256 resmi pada bagian Unduh atau di berkas update/latest.json.
               </p>
             </details>
 
