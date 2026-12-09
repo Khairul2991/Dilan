@@ -68,6 +68,18 @@ export function parseSha256File(text) {
   return m ? m[1].toUpperCase() : '';
 }
 
+export function pickPrimaryInstallerAsset(assets) {
+  if (!Array.isArray(assets)) return null;
+  const installers = assets.filter(
+    (a) =>
+      a &&
+      typeof a.name === 'string' &&
+      /^dilan-setup-.*\.exe$/i.test(a.name) &&
+      isOfficialDilanUrl(a.browser_download_url)
+  );
+  return installers.length ? installers[0] : null;
+}
+
 export function pickPrimaryZipAsset(assets) {
   if (!Array.isArray(assets)) return null;
   const zips = assets.filter(
@@ -83,6 +95,10 @@ export function pickPrimaryZipAsset(assets) {
     zips.find((a) => /windows|win64|x64/i.test(a.name)) ||
     zips[0]
   );
+}
+
+export function pickPrimaryAsset(assets) {
+  return pickPrimaryInstallerAsset(assets) || pickPrimaryZipAsset(assets);
 }
 
 function buildHeaders() {
@@ -148,11 +164,22 @@ async function main() {
   }
 
   const sameVersion = existing.version === version;
+  const installerAsset = pickPrimaryInstallerAsset(release.assets);
   const zipAsset = pickPrimaryZipAsset(release.assets);
+  const primaryAsset = installerAsset || zipAsset;
   const releasePageUrl = isOfficialDilanUrl(release.html_url)
     ? release.html_url
     : `${REPO_URL}/releases/tag/${encodeURIComponent(release.tag_name)}`;
-  const downloadUrl = zipAsset ? zipAsset.browser_download_url : releasePageUrl;
+  const downloadUrl = primaryAsset ? primaryAsset.browser_download_url : releasePageUrl;
+
+  let installerHash = await fetchSha256Asset(release.assets, installerAsset?.name);
+  if (!installerHash && installerAsset) {
+    const escaped = installerAsset.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    installerHash = extractHashFromBody(release.body, escaped);
+  }
+  if (!installerHash && sameVersion && HEX64_RE.test(existing.sha256?.installer || '')) {
+    installerHash = existing.sha256.installer.toUpperCase();
+  }
 
   let zipHash = await fetchSha256Asset(release.assets, zipAsset?.name);
   if (!zipHash && zipAsset) {
@@ -168,12 +195,16 @@ async function main() {
     exeHash = existing.sha256['dilan.exe'].toUpperCase();
   }
 
+  let appSoHash = extractHashFromBody(release.body, '(?:data\\/)?app\\.so');
+  if (!appSoHash && sameVersion && HEX64_RE.test(existing.sha256?.['app.so'] || '')) {
+    appSoHash = existing.sha256['app.so'].toUpperCase();
+  }
+
   const sha256 = {};
+  if (installerHash) sha256.installer = installerHash;
   if (zipHash) sha256.zip = zipHash;
   if (exeHash) sha256['dilan.exe'] = exeHash;
-  if (sameVersion && HEX64_RE.test(existing.sha256?.['app.so'] || '')) {
-    sha256['app.so'] = existing.sha256['app.so'].toUpperCase();
-  }
+  if (appSoHash) sha256['app.so'] = appSoHash;
 
   const next = {
     schema: 1,
@@ -185,8 +216,8 @@ async function main() {
         ? release.published_at
         : existing.publishedAt || new Date().toISOString(),
     downloadUrl,
-    assetName: zipAsset ? zipAsset.name : '',
-    assetSizeBytes: zipAsset && typeof zipAsset.size === 'number' ? zipAsset.size : 0,
+    assetName: primaryAsset ? primaryAsset.name : '',
+    assetSizeBytes: primaryAsset && typeof primaryAsset.size === 'number' ? primaryAsset.size : 0,
     releasePageUrl,
     releasesListUrl: RELEASES_LIST_URL,
     sha256,

@@ -10,6 +10,8 @@ import {
   isOfficialDilanUrl,
   normalizeVersion,
   parseSha256File,
+  pickPrimaryAsset,
+  pickPrimaryInstallerAsset,
   pickPrimaryZipAsset,
 } from './sync-release.mjs';
 
@@ -68,10 +70,35 @@ test('pickPrimaryZipAsset selects Dilan-Windows-x64 ZIP over generic assets', ()
   assert.equal(picked?.name, 'Dilan-Windows-x64-1.2.0.zip');
 });
 
+test('pickPrimaryAsset prefers Dilan-Setup installer over portable ZIP and ignores foreign URLs', () => {
+  const assets = [
+    {
+      name: 'Dilan-Windows-x64-1.2.0.zip',
+      size: 15712560,
+      browser_download_url:
+        'https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Windows-x64-1.2.0.zip',
+    },
+    {
+      name: 'Dilan-Setup-1.2.0.exe',
+      size: 15451136,
+      browser_download_url:
+        'https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Setup-1.2.0.exe',
+    },
+    {
+      name: 'Dilan-Setup-9.9.9.exe',
+      browser_download_url: 'https://github.com/evil/Dilan/releases/download/v9.9.9/Dilan-Setup-9.9.9.exe',
+    },
+  ];
+  assert.equal(pickPrimaryInstallerAsset(assets)?.name, 'Dilan-Setup-1.2.0.exe');
+  assert.equal(pickPrimaryAsset(assets)?.name, 'Dilan-Setup-1.2.0.exe');
+  assert.equal(pickPrimaryAsset([assets[0]])?.name, 'Dilan-Windows-x64-1.2.0.zip');
+});
+
 test('SHA-256 parsers extract valid 64-hex hashes cleanly', () => {
   const h = '4AEC989CD6EE600A7E5537A74E09052652DC554A761FBC553A2B0A6D8ED7F968';
   assert.equal(parseSha256File(`${h.toLowerCase()} *Dilan-Windows-x64-1.1.0.zip\n`), h);
   assert.equal(extractHashFromBody('- `dilan.exe`: `' + h + '`', 'dilan\\.exe'), h);
+  assert.equal(extractHashFromBody('- `data/app.so`: `' + h + '`', '(?:data\\/)?app\\.so'), h);
   assert.equal(extractHashFromBody('no hash here', 'dilan\\.exe'), '');
 });
 
@@ -87,12 +114,12 @@ test('i18n catalogs have complete ID/EN key parity and {version} placeholders', 
   }
 });
 
-test('index.html download CTA uses direct ZIP download without target=_blank', () => {
+test('index.html download CTA uses direct Setup EXE download without target=_blank', () => {
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const primaryMatch = html.match(/<a[^>]*id="download-primary-btn"[^>]*>/);
   assert.ok(primaryMatch, 'Missing #download-primary-btn');
-  assert.match(primaryMatch[0], /releases\/download\/v1\.1\.0\/Dilan-Windows-x64-1\.1\.0\.zip/);
-  assert.match(primaryMatch[0], /download="Dilan-Windows-x64-1\.1\.0\.zip"/);
+  assert.match(primaryMatch[0], /releases\/download\/v1\.2\.0\/Dilan-Setup-1\.2\.0\.exe/);
+  assert.match(primaryMatch[0], /download="Dilan-Setup-1\.2\.0\.exe"/);
   assert.doesNotMatch(primaryMatch[0], /target="_blank"/);
 });
 
