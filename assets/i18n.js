@@ -43,7 +43,7 @@ window.DILAN_I18N = {
 
     'features.eyebrow': 'Fitur Utama',
     'features.title': 'Dibuat untuk alur kerja harian di Windows.',
-    'features.subtitle': 'Setiap gambar di bawah adalah tangkapan antarmuka asli Dilan v1.1.0, bukan ilustrasi konsep.',
+    'features.subtitle': 'Setiap gambar di bawah adalah tangkapan antarmuka asli Dilan v{version}, bukan ilustrasi konsep.',
 
     'bento.agents.kicker': 'Agents AI',
     'bento.agents.title': 'Pantau dan setujui agen kode tanpa kehilangan fokus.',
@@ -193,7 +193,7 @@ window.DILAN_I18N = {
 
     'features.eyebrow': 'Core Features',
     'features.title': 'Built for everyday workflows on Windows.',
-    'features.subtitle': 'Every visual below is captured directly from the real Dilan v1.1.0 interface, not a mockup.',
+    'features.subtitle': 'Every visual below is captured directly from the real Dilan v{version} interface, not a mockup.',
 
     'bento.agents.kicker': 'AI Agents',
     'bento.agents.title': 'Monitor and approve coding agents without losing focus.',

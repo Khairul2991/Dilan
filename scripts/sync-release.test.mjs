@@ -19,7 +19,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
 test('normalizeVersion handles v-prefix, build metadata, and prereleases', () => {
-  assert.equal(normalizeVersion('v1.1.0'), '1.1.0');
+  assert.equal(normalizeVersion('v1.2.0'), '1.2.0');
   assert.equal(normalizeVersion('V1.2.3+5'), '1.2.3');
   assert.equal(normalizeVersion('1.2.0-beta.2'), '1.2.0-beta.2');
   assert.equal(normalizeVersion('not-a-ver'), '');
@@ -28,7 +28,7 @@ test('normalizeVersion handles v-prefix, build metadata, and prereleases', () =>
 test('isOfficialDilanUrl allows official repo and rejects traversal/encoded dots/foreign repos', () => {
   assert.equal(
     isOfficialDilanUrl(
-      'https://github.com/Khairul2991/Dilan/releases/download/v1.1.0/Dilan-Windows-x64-1.1.0.zip'
+      'https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Windows-x64-1.2.0.zip'
     ),
     true
   );
@@ -41,7 +41,7 @@ test('isOfficialDilanUrl allows official repo and rejects traversal/encoded dots
     false
   );
   assert.equal(
-    isOfficialDilanUrl('https://github.com/other/Dilan/releases/download/v1.1.0/a.zip'),
+    isOfficialDilanUrl('https://github.com/other/Dilan/releases/download/v1.2.0/a.zip'),
     false
   );
   assert.equal(
@@ -96,7 +96,7 @@ test('pickPrimaryAsset prefers Dilan-Setup installer over portable ZIP and ignor
 
 test('SHA-256 parsers extract valid 64-hex hashes cleanly', () => {
   const h = '4AEC989CD6EE600A7E5537A74E09052652DC554A761FBC553A2B0A6D8ED7F968';
-  assert.equal(parseSha256File(`${h.toLowerCase()} *Dilan-Windows-x64-1.1.0.zip\n`), h);
+  assert.equal(parseSha256File(`${h.toLowerCase()} *Dilan-Windows-x64-1.2.0.zip\n`), h);
   assert.equal(extractHashFromBody('- `dilan.exe`: `' + h + '`', 'dilan\\.exe'), h);
   assert.equal(extractHashFromBody('- `data/app.so`: `' + h + '`', '(?:data\\/)?app\\.so'), h);
   assert.equal(extractHashFromBody('no hash here', 'dilan\\.exe'), '');

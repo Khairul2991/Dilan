@@ -33,7 +33,7 @@
     var table = dict(currentLang);
     var value = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : key;
     if (value.indexOf('{version}') !== -1) {
-      value = value.replace(/\{version\}/g, releaseData.version || '1.1.0');
+      value = value.replace(/\{version\}/g, releaseData.version || '1.2.0');
     }
     return value;
   }
@@ -390,7 +390,7 @@
      5. Release Manifest Loader + Daily Auto-Detect (24h Browser Cache)
      ------------------------------------------------------------------------ */
   function applyReleaseStrings() {
-    var ver = releaseData.version || '1.1.0';
+    var ver = releaseData.version || '1.2.0';
     renderI18nNodes();
 
     var versionEl = document.getElementById('meta-version');
@@ -583,7 +583,7 @@
         applyReleaseStrings();
       })
       .catch(function () {
-        /* Keep safe inline v1.1.0 fallback */
+        /* Keep safe inline v1.2.0 fallback */
       })
       .finally(function () {
         syncLiveGithubRelease();
