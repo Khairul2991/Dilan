@@ -3,16 +3,17 @@
   "app": "Dilan",
   "version": "1.2.0",
   "platform": "windows-x64",
-  "publishedAt": "2026-12-09T03:10:00Z",
+  "publishedAt": "2026-12-09T04:08:00Z",
   "downloadUrl": "https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Setup-1.2.0.exe",
   "assetName": "Dilan-Setup-1.2.0.exe",
-  "assetSizeBytes": 15456768,
+  "assetSizeBytes": 15451136,
   "releasePageUrl": "https://github.com/Khairul2991/Dilan/releases/tag/v1.2.0",
   "releasesListUrl": "https://github.com/Khairul2991/Dilan/releases",
   "sha256": {
-    "installer": "282FD67AEC984186CB29EA6E4F420E489F8568394BBAC06C2999A6B9560C47C8",
+    "installer": "8C874AE367A0272F5D7BB417E0A1465AE85516987525BAB3A5B5FC8B8427C05B",
+    "zip": "43F727D51E393A1305FD2374093919B3CF34651880E72C1743A5C42550FBD132",
     "dilan.exe": "6BE3418154B7784EADCF008DC0D6F5088E29687F609AB1C9EA7A0BD12A22D587",
-    "app.so": "3749AAC25033A3C1B5E1E1C81F2497E725F4E0B401A4C6FBDDA45E5F6C6B1E42"
+    "app.so": "3968C5BD4E1164FB8B24F4798B56CF8B0472724819CCC0F943B754119798BDB4"
   },
   "releaseNotes": {
     "id": "Rilis v1.2.0: Windows Setup Wizard resmi (Dilan-Setup-1.2.0.exe) dengan uninstaller, penyelarasan maskot Dilan Biru di seluruh aplikasi & ikon .exe, Liquid Glass native, slider volume notifikasi internal, dan pembukaan jendela tanpa glitch.",
