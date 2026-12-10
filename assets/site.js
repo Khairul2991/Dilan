@@ -17,12 +17,12 @@
     version: '1.2.1',
     downloadUrl: 'https://github.com/Khairul2991/dilan/releases/download/v1.2.1/Dilan-Setup-1.2.1.exe',
     assetName: 'Dilan-Setup-1.2.1.exe',
-    assetSizeBytes: 15502336,
+    assetSizeBytes: 15495680,
     releasePageUrl: 'https://github.com/Khairul2991/dilan/releases/tag/v1.2.1',
     releasesListUrl: RELEASES_LIST_URL,
-    sha256Installer: 'FCD54CA31AEE7BF7C8831CA078B6138AB689E2DA2B183055F2ECDD7AF8A5899B',
+    sha256Installer: 'C5623CB22A4D0DCA4533D2DA6912517C8A57257F8AB64CA08D6B469CA0966FCC',
     sha256Exe: 'E035957D17B701E8CE31CABF8009ED51CABA63814421EB665C3A33D7CE21A8D9',
-    sha256Zip: '8538C404B375BC36461D65C2B3825B8C1381696B0FDA6128B31A74ABA6402ED7'
+    sha256Zip: '5EC863D3C1EE0DCCF9B1799ADA68B8E8A89129F9CC941CA7F5533056DAFD4403'
   };
 
   function dict(lang) {
