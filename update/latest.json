@@ -4,13 +4,13 @@
   "version": "1.2.1",
   "platform": "windows-x64",
   "publishedAt": "2026-12-10T08:24:05Z",
-  "downloadUrl": "https://github.com/Khairul2991/dilan/releases/download/v1.2.1/Dilan-Windows-x64-1.2.1.zip",
-  "assetName": "Dilan-Windows-x64-1.2.1.zip",
-  "assetSizeBytes": 15770529,
+  "downloadUrl": "https://github.com/Khairul2991/dilan/releases/download/v1.2.1/Dilan-Setup-1.2.1.exe",
+  "assetName": "Dilan-Setup-1.2.1.exe",
+  "assetSizeBytes": 15502336,
   "releasePageUrl": "https://github.com/Khairul2991/dilan/releases/tag/v1.2.1",
   "releasesListUrl": "https://github.com/Khairul2991/dilan/releases",
   "sha256": {
-    "installer": "85BF2C44A87E6A20A0E13772571BA43F5717A04A63F5015B210A41B0C6DCFE5D",
+    "installer": "FCD54CA31AEE7BF7C8831CA078B6138AB689E2DA2B183055F2ECDD7AF8A5899B",
     "zip": "F07DAE95DEB543117F6FFC952ABDC93DEFCF549977BF9F4F4490C460256D0AF5",
     "dilan.exe": "45447AB23DDA9B97F7C751562C8557B44ACD5F85D530DF15E28C687977438804",
     "app.so": "0D446DDC793DAE81C476CBB78B65A0610B6B02BE97C87669570261D08FBA130D"
