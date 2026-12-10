@@ -6,14 +6,14 @@
   "publishedAt": "2026-12-10T08:24:05Z",
   "downloadUrl": "https://github.com/Khairul2991/dilan/releases/download/v1.2.1/Dilan-Setup-1.2.1.exe",
   "assetName": "Dilan-Setup-1.2.1.exe",
-  "assetSizeBytes": 15495680,
+  "assetSizeBytes": 15502336,
   "releasePageUrl": "https://github.com/Khairul2991/dilan/releases/tag/v1.2.1",
   "releasesListUrl": "https://github.com/Khairul2991/dilan/releases",
   "sha256": {
-    "installer": "C5623CB22A4D0DCA4533D2DA6912517C8A57257F8AB64CA08D6B469CA0966FCC",
-    "zip": "5EC863D3C1EE0DCCF9B1799ADA68B8E8A89129F9CC941CA7F5533056DAFD4403",
+    "installer": "FCD54CA31AEE7BF7C8831CA078B6138AB689E2DA2B183055F2ECDD7AF8A5899B",
+    "zip": "8538C404B375BC36461D65C2B3825B8C1381696B0FDA6128B31A74ABA6402ED7",
     "dilan.exe": "E035957D17B701E8CE31CABF8009ED51CABA63814421EB665C3A33D7CE21A8D9",
-    "app.so": "0CACCB3045B2E7CCDB638F023869A7F0ED4573F33EC81CA852C55144DAF245E1"
+    "app.so": "159D966C02A1E263E0ADEDEE8436983C041C67736AEE186CD7B1D23FA3B1AD6C"
   },
   "releaseNotes": {
     "id": "Rilis v1.2.1: Perombakan UX Chat AI (kirim instan tanpa konfirmasi, streaming langsung HTTP & CLI, 1-row composer rata tengah, tangkapan layar 1 klik + Mode Web konsisten), bilah sub-tab Pengaturan sticky, serta perbaikan stabilitas & keamanan menyeluruh pada Dart dan native Win32.",
