@@ -63,12 +63,15 @@ test('isOfficialDilanUrl allows official repo and rejects traversal/encoded dots
   );
 });
 
-test('pages.yml guards github-pages deploy to main and dispatches main deploy on tag release events', () => {
+test('pages.yml separates build/upload from deploy, guards main ref, and uses Node 24 actions', () => {
   const workflow = fs.readFileSync(path.join(rootDir, '.github/workflows/pages.yml'), 'utf8');
   assert.match(workflow, /actions:\s*write/);
   assert.match(workflow, /if:\s*\$\{\{\s*github\.ref != 'refs\/heads\/main' && steps\.commit_manifest\.outputs\.changed == 'true'\s*\}\}/);
   assert.match(workflow, /gh workflow run pages\.yml --repo "\$\{\{ github\.repository \}\}" --ref main/);
-  assert.match(workflow, /if:\s*\$\{\{\s*!cancelled\(\) && github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /\bbuild:\s*\r?\n\s+needs:\s*sync-release/);
+  assert.match(workflow, /\bdeploy:\s*\r?\n\s+needs:\s*build/);
+  assert.match(workflow, /uses:\s*actions\/upload-pages-artifact@v5/);
+  assert.match(workflow, /uses:\s*actions\/deploy-pages@v5/);
 });
 
 test('pickPrimaryZipAsset selects Dilan-Windows-x64 ZIP over generic assets', () => {
