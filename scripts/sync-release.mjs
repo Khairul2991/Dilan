@@ -122,6 +122,30 @@ async function fetchJson(url) {
   return { status: res.status, data: await res.json() };
 }
 
+export function isOfficialDilanApiAssetUrl(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    if (u.protocol !== 'https:' || u.hostname.toLowerCase() !== 'api.github.com') {
+      return false;
+    }
+    if (u.username || u.password || u.hash || (u.port && u.port !== '443')) {
+      return false;
+    }
+    const segs = u.pathname.split('/').filter(Boolean);
+    return (
+      segs.length === 6 &&
+      segs[0] === 'repos' &&
+      segs[1].toLowerCase() === REPO_OWNER.toLowerCase() &&
+      segs[2].toLowerCase() === REPO_NAME.toLowerCase() &&
+      segs[3] === 'releases' &&
+      segs[4] === 'assets' &&
+      /^\d+$/.test(segs[5])
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function fetchSha256Asset(assets, zipName) {
   if (!Array.isArray(assets) || !zipName) return '';
   const target = assets.find(
@@ -136,9 +160,13 @@ async function fetchSha256Asset(assets, zipName) {
   );
   if (!target) return '';
   try {
-    const res = await fetch(target.browser_download_url, {
-      headers: { 'User-Agent': 'DilanWebReleaseSync/1.0' },
-    });
+    // Prefer immutable API asset URL (keyed by unique asset ID) to avoid stale CDN reads when a release asset is replaced in-place.
+    const useApiAsset = isOfficialDilanApiAssetUrl(target.url);
+    const endpoint = useApiAsset ? target.url : target.browser_download_url;
+    const headers = useApiAsset
+      ? { ...buildHeaders(), Accept: 'application/octet-stream', 'Cache-Control': 'no-cache' }
+      : { 'User-Agent': 'DilanWebReleaseSync/1.0', 'Cache-Control': 'no-cache' };
+    const res = await fetch(endpoint, { headers, cache: 'no-store' });
     if (!res.ok) return '';
     return parseSha256File(await res.text());
   } catch {

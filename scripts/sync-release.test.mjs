@@ -7,6 +7,7 @@ import vm from 'node:vm';
 
 import {
   extractHashFromBody,
+  isOfficialDilanApiAssetUrl,
   isOfficialDilanUrl,
   normalizeVersion,
   parseSha256File,
@@ -48,6 +49,26 @@ test('isOfficialDilanUrl allows official repo and rejects traversal/encoded dots
     isOfficialDilanUrl('http://github.com/Khairul2991/dilan/releases'),
     false
   );
+  assert.equal(
+    isOfficialDilanApiAssetUrl('https://api.github.com/repos/Khairul2991/dilan/releases/assets/860082812'),
+    true
+  );
+  assert.equal(
+    isOfficialDilanApiAssetUrl('https://api.github.com/repos/other/dilan/releases/assets/860082812'),
+    false
+  );
+  assert.equal(
+    isOfficialDilanApiAssetUrl('https://api.github.com/repos/Khairul2991/dilan/releases/assets/not-a-num'),
+    false
+  );
+});
+
+test('pages.yml guards github-pages deploy to main and dispatches main deploy on tag release events', () => {
+  const workflow = fs.readFileSync(path.join(rootDir, '.github/workflows/pages.yml'), 'utf8');
+  assert.match(workflow, /actions:\s*write/);
+  assert.match(workflow, /if:\s*\$\{\{\s*github\.ref != 'refs\/heads\/main' && steps\.commit_manifest\.outputs\.changed == 'true'\s*\}\}/);
+  assert.match(workflow, /gh workflow run pages\.yml --repo "\$\{\{ github\.repository \}\}" --ref main/);
+  assert.match(workflow, /if:\s*\$\{\{\s*!cancelled\(\) && github\.ref == 'refs\/heads\/main'/);
 });
 
 test('pickPrimaryZipAsset selects Dilan-Windows-x64 ZIP over generic assets', () => {

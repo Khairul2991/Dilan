@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
   pages: write
   id-token: write
@@ -40,6 +41,7 @@ jobs:
         run: node scripts/sync-release.mjs
 
       - name: Commit updated manifest if changed
+        id: commit_manifest
         run: |
           if ! git diff --quiet update/latest.json; then
             VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('update/latest.json','utf8')).version)")
@@ -48,13 +50,21 @@ jobs:
             git add update/latest.json
             git commit -m "chore(release): auto-sync Dilan v${VERSION} manifest"
             git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "No release manifest changes."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Trigger Pages deploy on main (for tag-triggered release events)
+        if: ${{ github.ref != 'refs/heads/main' && steps.commit_manifest.outputs.changed == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --repo "${{ github.repository }}" --ref main
 
   deploy:
     needs: sync-release
-    if: ${{ !cancelled() && (needs.sync-release.result == 'success' || github.event_name == 'push') }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.sync-release.result == 'success' || github.event_name == 'push') }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
