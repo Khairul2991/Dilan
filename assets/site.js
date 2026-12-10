@@ -6,8 +6,8 @@
   var STORAGE_KEY = 'dilan_web_lang';
   var RELEASE_CACHE_KEY = 'dilan_web_release_cache_v2';
   var RELEASE_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
-  var GITHUB_API_LATEST = 'https://api.github.com/repos/Khairul2991/Dilan/releases/latest';
-  var RELEASES_LIST_URL = 'https://github.com/Khairul2991/Dilan/releases';
+  var GITHUB_API_LATEST = 'https://api.github.com/repos/Khairul2991/dilan/releases/latest';
+  var RELEASES_LIST_URL = 'https://github.com/Khairul2991/dilan/releases';
   var CONTACT_EMAIL = 'auni4040@gmail.com';
   var STAGE_STATES = ['rest', 'lyrics', 'music', 'agents', 'prayer', 'focus'];
   var activeStage = 'lyrics';
@@ -15,14 +15,14 @@
 
   var releaseData = {
     version: '1.2.1',
-    downloadUrl: 'https://github.com/Khairul2991/Dilan/releases/download/v1.2.1/Dilan-Setup-1.2.1.exe',
+    downloadUrl: 'https://github.com/Khairul2991/dilan/releases/download/v1.2.1/Dilan-Setup-1.2.1.exe',
     assetName: 'Dilan-Setup-1.2.1.exe',
     assetSizeBytes: 15502336,
-    releasePageUrl: 'https://github.com/Khairul2991/Dilan/releases/tag/v1.2.1',
+    releasePageUrl: 'https://github.com/Khairul2991/dilan/releases/tag/v1.2.1',
     releasesListUrl: RELEASES_LIST_URL,
-    sha256Installer: '85BF2C44A87E6A20A0E13772571BA43F5717A04A63F5015B210A41B0C6DCFE5D',
-    sha256Exe: '45447AB23DDA9B97F7C751562C8557B44ACD5F85D530DF15E28C687977438804',
-    sha256Zip: 'F07DAE95DEB543117F6FFC952ABDC93DEFCF549977BF9F4F4490C460256D0AF5'
+    sha256Installer: 'FCD54CA31AEE7BF7C8831CA078B6138AB689E2DA2B183055F2ECDD7AF8A5899B',
+    sha256Exe: 'E035957D17B701E8CE31CABF8009ED51CABA63814421EB665C3A33D7CE21A8D9',
+    sha256Zip: '8538C404B375BC36461D65C2B3825B8C1381696B0FDA6128B31A74ABA6402ED7'
   };
 
   function dict(lang) {

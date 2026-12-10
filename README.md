@@ -6,9 +6,9 @@ Dilan menghadirkan kontrol musik dan lirik otomatis, timer fokus Pomodoro, jadwa
 
 ## Tautan Cepat
 
-- **Situs Resmi:** [khairul2991.github.io/Dilan](https://khairul2991.github.io/Dilan/)
-- **Unduh versi terbaru (`v1.2.1`):** [GitHub Releases](https://github.com/Khairul2991/Dilan/releases/latest)
-- **Semua rilis & catatan pembaruan:** [Daftar Rilis Dilan](https://github.com/Khairul2991/Dilan/releases)
+- **Situs Resmi:** [khairul2991.github.io/dilan](https://khairul2991.github.io/dilan/)
+- **Unduh versi terbaru (`v1.2.1`):** [GitHub Releases](https://github.com/Khairul2991/dilan/releases/latest)
+- **Semua rilis & catatan pembaruan:** [Daftar Rilis Dilan](https://github.com/Khairul2991/dilan/releases)
 - **Informasi versi & checksum resmi:** [update/latest.json](update/latest.json)
 
 ## Isi Halaman Ini
@@ -28,4 +28,4 @@ Setelah mengunduh berkas installer Dilan, Anda dapat memastikan keaslian `Dilan-
 Get-FileHash .\Dilan-Setup-1.2.1.exe -Algorithm SHA256
 ```
 
-Pastikan hasil hash yang muncul cocok dengan nilai SHA-256 resmi pada halaman [GitHub Releases](https://github.com/Khairul2991/Dilan/releases/latest) atau [update/latest.json](update/latest.json).
+Pastikan hasil hash yang muncul cocok dengan nilai SHA-256 resmi pada halaman [GitHub Releases](https://github.com/Khairul2991/dilan/releases/latest) atau [update/latest.json](update/latest.json).

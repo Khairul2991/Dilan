@@ -28,24 +28,24 @@ test('normalizeVersion handles v-prefix, build metadata, and prereleases', () =>
 test('isOfficialDilanUrl allows official repo and rejects traversal/encoded dots/foreign repos', () => {
   assert.equal(
     isOfficialDilanUrl(
-      'https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Windows-x64-1.2.0.zip'
+      'https://github.com/Khairul2991/dilan/releases/download/v1.2.0/Dilan-Windows-x64-1.2.0.zip'
     ),
     true
   );
   assert.equal(
-    isOfficialDilanUrl('https://github.com/Khairul2991/Dilan/../../evil/repo'),
+    isOfficialDilanUrl('https://github.com/Khairul2991/dilan/../../evil/repo'),
     false
   );
   assert.equal(
-    isOfficialDilanUrl('https://github.com/Khairul2991/Dilan/%2e%2e/%2e%2e/evil/repo'),
+    isOfficialDilanUrl('https://github.com/Khairul2991/dilan/%2e%2e/%2e%2e/evil/repo'),
     false
   );
   assert.equal(
-    isOfficialDilanUrl('https://github.com/other/Dilan/releases/download/v1.2.0/a.zip'),
+    isOfficialDilanUrl('https://github.com/other/dilan/releases/download/v1.2.0/a.zip'),
     false
   );
   assert.equal(
-    isOfficialDilanUrl('http://github.com/Khairul2991/Dilan/releases'),
+    isOfficialDilanUrl('http://github.com/Khairul2991/dilan/releases'),
     false
   );
 });
@@ -54,17 +54,17 @@ test('pickPrimaryZipAsset selects Dilan-Windows-x64 ZIP over generic assets', ()
   const picked = pickPrimaryZipAsset([
     {
       name: 'notes.txt',
-      browser_download_url: 'https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/notes.txt',
+      browser_download_url: 'https://github.com/Khairul2991/dilan/releases/download/v1.2.0/notes.txt',
     },
     {
       name: 'Dilan-Windows-x64-1.2.0.zip',
       size: 16000000,
       browser_download_url:
-        'https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Windows-x64-1.2.0.zip',
+        'https://github.com/Khairul2991/dilan/releases/download/v1.2.0/Dilan-Windows-x64-1.2.0.zip',
     },
     {
       name: 'extra.zip',
-      browser_download_url: 'https://github.com/evil/Dilan/releases/download/v1.2.0/extra.zip',
+      browser_download_url: 'https://github.com/evil/dilan/releases/download/v1.2.0/extra.zip',
     },
   ]);
   assert.equal(picked?.name, 'Dilan-Windows-x64-1.2.0.zip');
@@ -76,17 +76,17 @@ test('pickPrimaryAsset prefers Dilan-Setup installer over portable ZIP and ignor
       name: 'Dilan-Windows-x64-1.2.0.zip',
       size: 15712560,
       browser_download_url:
-        'https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Windows-x64-1.2.0.zip',
+        'https://github.com/Khairul2991/dilan/releases/download/v1.2.0/Dilan-Windows-x64-1.2.0.zip',
     },
     {
       name: 'Dilan-Setup-1.2.0.exe',
       size: 15451136,
       browser_download_url:
-        'https://github.com/Khairul2991/Dilan/releases/download/v1.2.0/Dilan-Setup-1.2.0.exe',
+        'https://github.com/Khairul2991/dilan/releases/download/v1.2.0/Dilan-Setup-1.2.0.exe',
     },
     {
       name: 'Dilan-Setup-9.9.9.exe',
-      browser_download_url: 'https://github.com/evil/Dilan/releases/download/v9.9.9/Dilan-Setup-9.9.9.exe',
+      browser_download_url: 'https://github.com/evil/dilan/releases/download/v9.9.9/Dilan-Setup-9.9.9.exe',
     },
   ];
   assert.equal(pickPrimaryInstallerAsset(assets)?.name, 'Dilan-Setup-1.2.0.exe');
@@ -228,7 +228,7 @@ test('site.js contact form validates after interaction, opens encoded mailto URL
   const docListeners = new Map();
   let copiedText = '';
   const windowObj = {
-    location: { protocol: 'file:', href: 'https://khairul2991.github.io/Dilan/' },
+    location: { protocol: 'file:', href: 'https://khairul2991.github.io/dilan/' },
     scrollY: 0,
     localStorage: { getItem: () => null, setItem: () => {} },
     addEventListener: () => {},

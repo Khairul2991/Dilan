@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Syncs dilan_web/update/latest.json with the latest published GitHub Release
- * from https://github.com/Khairul2991/Dilan.
+ * from https://github.com/Khairul2991/dilan.
  *
  * Usage:
  *   node scripts/sync-release.mjs           # fetch & write update/latest.json if changed
@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_OWNER = 'Khairul2991';
-const REPO_NAME = 'Dilan';
+const REPO_NAME = 'dilan';
 const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 const RELEASES_LIST_URL = `${REPO_URL}/releases`;
 const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
