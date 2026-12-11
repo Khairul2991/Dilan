@@ -1,22 +1,20 @@
 {
   "schema": 1,
   "app": "Dilan",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "platform": "windows-x64",
-  "publishedAt": "2026-12-10T08:24:05Z",
-  "downloadUrl": "https://github.com/Khairul2991/dilan/releases/download/v1.2.1/Dilan-Setup-1.2.1.exe",
-  "assetName": "Dilan-Setup-1.2.1.exe",
-  "assetSizeBytes": 15495680,
-  "releasePageUrl": "https://github.com/Khairul2991/dilan/releases/tag/v1.2.1",
+  "publishedAt": "2026-12-11T09:12:25Z",
+  "downloadUrl": "https://github.com/Khairul2991/dilan/releases/download/v1.2.2/Dilan-Setup-1.2.2.exe",
+  "assetName": "Dilan-Setup-1.2.2.exe",
+  "assetSizeBytes": 15503360,
+  "releasePageUrl": "https://github.com/Khairul2991/dilan/releases/tag/v1.2.2",
   "releasesListUrl": "https://github.com/Khairul2991/dilan/releases",
   "sha256": {
-    "installer": "C5623CB22A4D0DCA4533D2DA6912517C8A57257F8AB64CA08D6B469CA0966FCC",
-    "zip": "5EC863D3C1EE0DCCF9B1799ADA68B8E8A89129F9CC941CA7F5533056DAFD4403",
-    "dilan.exe": "E035957D17B701E8CE31CABF8009ED51CABA63814421EB665C3A33D7CE21A8D9",
-    "app.so": "0CACCB3045B2E7CCDB638F023869A7F0ED4573F33EC81CA852C55144DAF245E1"
+    "installer": "44B5784D907310DE7E359FD93789E24C612A9AADBF0C6CB714CDB9E069344F19",
+    "zip": "763DD4112088339D4B05BD6FF7D49CA13097E614407B92C437F016D4D5C3D4E0"
   },
   "releaseNotes": {
-    "id": "Rilis v1.2.1: Perombakan UX Chat AI (kirim instan tanpa konfirmasi, streaming langsung HTTP & CLI, 1-row composer rata tengah, tangkapan layar 1 klik + Mode Web konsisten), bilah sub-tab Pengaturan sticky, serta perbaikan stabilitas & keamanan menyeluruh pada Dart dan native Win32.",
-    "en": "Release v1.2.1: AI Chat UX overhaul (instant send without confirmation dialogs, live HTTP & CLI streaming, centered 1-row composer, 1-click screenshot + consistent Web mode), sticky Settings sub-tab bar, and comprehensive Dart & native Win32 stability and security fixes."
+    "id": "Rilis v1.2.2 untuk Windows 10/11 (x64). Lihat catatan lengkap pada halaman GitHub Releases.",
+    "en": "Release v1.2.2 for Windows 10/11 (x64). See full release notes on GitHub Releases."
   }
 }
