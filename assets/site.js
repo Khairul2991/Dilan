@@ -14,15 +14,15 @@
   var currentLang = DEFAULT_LANG;
 
   var releaseData = {
-    version: '1.2.1',
-    downloadUrl: 'https://github.com/Khairul2991/dilan/releases/download/v1.2.1/Dilan-Setup-1.2.1.exe',
-    assetName: 'Dilan-Setup-1.2.1.exe',
-    assetSizeBytes: 15495680,
-    releasePageUrl: 'https://github.com/Khairul2991/dilan/releases/tag/v1.2.1',
+    version: '1.2.2',
+    downloadUrl: 'https://github.com/Khairul2991/dilan/releases/download/v1.2.2/Dilan-Setup-1.2.2.exe',
+    assetName: 'Dilan-Setup-1.2.2.exe',
+    assetSizeBytes: 15503360,
+    releasePageUrl: 'https://github.com/Khairul2991/dilan/releases/tag/v1.2.2',
     releasesListUrl: RELEASES_LIST_URL,
-    sha256Installer: 'C5623CB22A4D0DCA4533D2DA6912517C8A57257F8AB64CA08D6B469CA0966FCC',
-    sha256Exe: 'E035957D17B701E8CE31CABF8009ED51CABA63814421EB665C3A33D7CE21A8D9',
-    sha256Zip: '5EC863D3C1EE0DCCF9B1799ADA68B8E8A89129F9CC941CA7F5533056DAFD4403'
+    sha256Installer: '44B5784D907310DE7E359FD93789E24C612A9AADBF0C6CB714CDB9E069344F19',
+    sha256Exe: '87942C675FF6FDE03ECD5F8BC2B574A3269EB75F0703D784620F2DAD55E8B1EC',
+    sha256Zip: '763DD4112088339D4B05BD6FF7D49CA13097E614407B92C437F016D4D5C3D4E0'
   };
 
   function dict(lang) {
@@ -33,7 +33,7 @@
     var table = dict(currentLang);
     var value = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : key;
     if (value.indexOf('{version}') !== -1) {
-      value = value.replace(/\{version\}/g, releaseData.version || '1.2.1');
+      value = value.replace(/\{version\}/g, releaseData.version || '1.2.2');
     }
     return value;
   }
@@ -390,7 +390,7 @@
      5. Release Manifest Loader + Daily Auto-Detect (24h Browser Cache)
      ------------------------------------------------------------------------ */
   function applyReleaseStrings() {
-    var ver = releaseData.version || '1.2.1';
+    var ver = releaseData.version || '1.2.2';
     renderI18nNodes();
 
     var versionEl = document.getElementById('meta-version');
@@ -583,7 +583,7 @@
         applyReleaseStrings();
       })
       .catch(function () {
-        /* Keep safe inline v1.2.1 fallback */
+        /* Keep safe inline v1.2.2 fallback */
       })
       .finally(function () {
         syncLiveGithubRelease();
